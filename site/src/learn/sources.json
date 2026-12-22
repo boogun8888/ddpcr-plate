@@ -1,0 +1,177 @@
+{
+ "mf:appguide": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, Droplet Digital PCR Applications Guide (Bulletin 6407)",
+  "url": "https://www.bumc.bu.edu/gsi/files/2019/01/ddPCR-Applications-Guide.pdf",
+  "note": "보스턴대 공개 사본"
+ },
+ "mf:reader": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, QX200 Droplet Reader and QuantaSoft Software Instruction Manual (10031906)",
+  "url": "https://www.uottawa.ca/faculty-medicine/sites/g/files/bhrskd401/files/2022-09/QX200%20Droplet%20Reader%20and%20QuantaSoft%20Software.pdf",
+  "note": "오타와대 공개 사본"
+ },
+ "mf:dg": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, QX200 Droplet Generator Instruction Manual (10031907)",
+  "url": "https://web.archive.org/web/20261005081934/https://www.bio-rad.com/webroot/web/pdf/lsr/literature/10031907.pdf",
+  "note": "bio-rad.com 원본의 보관 사본 (Ver G). Rev C는 칭화대 공개 사본"
+ },
+ "mf:dg-revc": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, QX200 Droplet Generator Instruction Manual Rev C (10031907)",
+  "url": "http://yqgx.tsinghua.edu.cn/ueditor/jsp/uploadfiles/20190724/1563963487541055424.pdf",
+  "note": "칭화대 공개 사본"
+ },
+ "mf:px1": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, PX1 PCR Plate Sealer Instruction Manual (10023997)",
+  "url": "https://www.uottawa.ca/faculty-medicine/sites/g/files/bhrskd401/files/2022-09/PX1%E2%84%A2%20PCR%20Plate%20Sealer%20Instruction%20manual.pdf",
+  "note": "오타와대 공개 사본"
+ },
+ "mf:eg-insert": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, QX200 ddPCR EvaGreen Supermix product insert (10028376)",
+  "url": "https://www.slideshare.net/slideshow/dd-pcr-supermix-evagreen/239760951",
+  "note": "공개 사본"
+ },
+ "mf:probes-insert": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, ddPCR Supermix for Probes product insert (10000162843)",
+  "url": "https://www.bio-rad.com/sites/default/files/2023-11/10000162843.pdf"
+ },
+ "mf:oil-probes": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, Droplet Generation Oil for Probes product insert (10040718)",
+  "url": "https://web.archive.org/web/20210304211537/https://www.bio-rad.com/webroot/web/pdf/lsr/literature/10040718.pdf"
+ },
+ "mf:oil-eg": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, QX200 Droplet Generation Oil for EvaGreen product insert (10040717)",
+  "url": "https://web.archive.org/web/20210916221421/https://www.bio-rad.com/webroot/web/pdf/lsr/literature/10040717.pdf"
+ },
+ "mf:tips": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, Droplet Digital PCR Tips, Tricks & Best Practices (Bulletin 7183)",
+  "url": "https://dna.uga.edu/wp-content/uploads/sites/51/2021/03/Droplet-Digital-PCR-Guide.pdf",
+  "note": "조지아대 공개 사본"
+ },
+ "mf:plates": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, ddPCR 96-Well Plates product insert",
+  "url": "https://www.bio-rad.com/webroot/web/pdf/lsr/literature/10000060943.pdf"
+ },
+ "mf:t100-spec": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, T100 Thermal Cycler Specifications (Bulletin 6060)",
+  "url": "https://cdn.labwrench.com/eMan/manualNo/5252/bio_rad_laboratories,_inc._t100_specifications.pdf"
+ },
+ "mf:t100": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, T100 Thermal Cycler Instruction Manual (10020523)",
+  "url": "https://www.manualsdir.com/manuals/600144/bio-rad-t100-thermal-cycler.html"
+ },
+ "ep:manual": {
+  "kind": "manufacturer",
+  "title": "Eppendorf, Research plus Operating Manual",
+  "url": "https://www.eppendorf.com/product-media/doc/en/174967/Eppendorf_Liquid-Handling_Operating-manual_Research-plus_Eppendorf-Research-plus.pdf"
+ },
+ "ep:datasheet": {
+  "kind": "manufacturer",
+  "title": "Eppendorf, Research plus Performance Data Sheet",
+  "url": "https://pdf.dutscher.com/doc/934370/934370_NTen.pdf"
+ },
+ "core:hku": {
+  "kind": "core",
+  "title": "HKU Bioresearch Support Core, QX200 ddPCR Standard Operating Protocol (2025)",
+  "url": "https://cpos.hku.hk/wp-content/uploads/2025/08/ddPCR-system-protocol-20250617-.pdf"
+ },
+ "lab:QG": {
+  "kind": "lab",
+  "title": "QX200 ddPCR 국문 퀵가이드 (QG)",
+  "url": ""
+ },
+ "lab:TS": {
+  "kind": "lab",
+  "title": "ddPCR troubleshooting guide, 국문 (TS)",
+  "url": ""
+ },
+ "core:unl": {
+  "kind": "core",
+  "title": "UNL Biomedical and Obesity Research Core, SOP #003 QX200 Droplet Digital PCR system (2021)",
+  "url": "https://borc.unl.edu/sites/unl.edu.cehs.biomedical-obesity-research-core/files/media/file/BORC%20SOP%20QX200%E2%84%A2%20Droplet%20Digital%20PCR%20.pdf"
+ },
+ "mf:reader-revd": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, QX200 Droplet Reader and QuantaSoft Software Instruction Manual Rev D (10031906)",
+  "url": "https://www.cbrnetechindex.com/SupportDocuments/455dc96e-f5a1-435c-8a43-d76c68ff6c45BIORAD%20-%20QX200%20Droplet%20Reader.pdf",
+  "note": "공개 사본"
+ },
+ "mf:px1-bulletin": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, PX1 PCR Plate Sealer and Heat Sealing Consumables (Bulletin 6257)",
+  "url": "https://www.uottawa.ca/faculty-medicine/sites/g/files/bhrskd401/files/2022-09/PX1%E2%84%A2%20PCR%20Plate%20Sealer%20Bulletin.pdf"
+ },
+ "mf:nodutp-insert": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, ddPCR Supermix for Probes (No dUTP) product insert (10026868)",
+  "url": "https://www.bio-rad.com/sites/default/files/webroot/web/pdf/lsr/literature/10026868.pdf"
+ },
+ "mf:qx-brochure": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, QX ddPCR 시스템 브로슈어 사양표 (C13286L, 일본어판)",
+  "url": "https://www.bio-rad.com/sites/default/files/2025-04/C13286L-QX-ddPCR-system-family-brochure.pdf"
+ },
+ "mf:qxm": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, QX200 Droplet Reader and QX Manager Software Standard Edition User Guide v2.4 (10000107223 Ver L)",
+  "url": "https://www.bio-rad.com/sites/default/files/2025-12/10000107223-Ver-L.pdf"
+ },
+ "mf:onestep": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, One-Step RT-ddPCR Advanced Kit for Probes product insert (10000162842 Ver B)",
+  "url": "https://www.bio-rad.com/sites/default/files/2023-11/10000162842.pdf",
+  "note": "이전 판 D125716 Ver C(2019)는 마지막 4 °C 유지가 Infinite(선택)"
+ },
+ "mf:t100-guide": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, T100 Thermal Cycler Instrument Guide (10000145577 Ver D)",
+  "url": "https://www.bio-rad.com/sites/default/files/2021-08/10000145577.pdf"
+ },
+ "mf:qxm-install": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, QX Manager Software Installation Guide (10000158585 Ver C, 2024)",
+  "url": "https://www.bio-rad.com/sites/default/files/2024-04/10000158585.pdf",
+  "note": "소프트웨어 2.2판 기준. 2.4판용 설치 가이드는 찾지 못했다"
+ },
+ "mf:qx-software": {
+  "kind": "manufacturer",
+  "title": "Bio-Rad, QX Software 제품 페이지 (사양, Downloads)",
+  "url": "https://www.bio-rad.com/life-science/digital-pcr/qx-software"
+ },
+ "ms:security": {
+  "kind": "vendor",
+  "title": "Microsoft 지원, Windows 보안 앱의 바이러스 및 위협 방지",
+  "url": "https://support.microsoft.com/ko-kr/windows/security/threat-malware-protection/virus-and-threat-protection-in-the-windows-security-app"
+ },
+ "ref:rowlands2019": {
+  "kind": "paper",
+  "title": "Rowlands 외 (2019) Optimisation of robust singleplex and multiplex droplet digital PCR assays for high confidence mutation detection in circulating tumour DNA. Sci Rep 9:12620",
+  "url": "https://doi.org/10.1038/s41598-019-49043-x"
+ },
+ "ref:anderson2018": {
+  "kind": "paper",
+  "title": "Anderson, Maldarelli (2018) Quantification of HIV DNA Using Droplet Digital PCR Techniques. Curr Protoc Microbiol 51:e62",
+  "url": "https://doi.org/10.1002/cpmc.62"
+ },
+ "core:stembook": {
+  "kind": "core",
+  "title": "Harvard iPS Core (Becker 외), Monitoring hPSC genomic stability in the chromosome 20q region by ddPCR. StemBook (2024)",
+  "url": "https://www.stembook.org/protocols/monitoring-hpsc-genomic-stability-in-the-chromosome-20q-region-by-ddpcr/"
+ },
+ "ms:zip": {
+  "kind": "vendor",
+  "title": "Microsoft 지원, 파일 압축 및 압축 해제",
+  "url": "https://support.microsoft.com/ko-kr/windows/experience/storage-filemanagement/zip-and-unzip-files"
+ }
+}

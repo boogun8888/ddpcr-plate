@@ -1,0 +1,271 @@
+{
+ "hindson2011": {
+  "short": "Hindson 외",
+  "aim_ko": "20 µL 반응을 약 20,000개의 droplet으로 나누는 고처리량 ddPCR 시스템을 소개하고, 여러 응용에서 real-time PCR보다 정밀하고 민감한지 보이려 했다.",
+  "ko_summary": "Bio-Rad의 초기 droplet digital PCR 시스템을 소개한 논문이다. 20 µL 반응을 약 20,000개의 약 1 nL droplet으로 나눠 TaqMan probe로 증폭하고, 양성 droplet 비율에 Poisson 보정을 적용해 표준곡선 없이 절대정량했다. 이 방식으로 HapMap 시료의 copy number를 시료당 well 하나로 구분했고, 야생형 배경 속 BRAF V600E 변이를 0.001% 수준까지 검출했으며, 모체 혈장 cell-free DNA에서 태아 DNA 비율도 측정했다.",
+  "lessons_ko": [
+   "이 논문이 기술한 probe 반응 조성은 20 µL 반응, primer 900 nM, probe 250 nM이다.",
+   "끊지 않은 human gDNA를 20 µL당 66 ng 넘게 넣으면 점도 때문에 droplet 부피가 바뀔 수 있으니, 더 넣으려면 먼저 제한효소로 자른다.",
+   "tandem copy를 셀 때는 amplicon 바깥을 자르는 제한효소로 copy를 떼어 놓아야 각 copy가 다른 droplet에 들어가 따로 세어진다.",
+   "논문의 oil 60 µL는 초기 장비의 값이므로, QX200은 Droplet Generator 설명서의 70 µL를 따른다.",
+   "작은 농도 차이를 가려야 하면 반복 well의 droplet을 합쳐 metawell로 분석해 신뢰구간을 좁힌다."
+  ],
+  "note_ko": "본문(40–55 cycles)과 Figure 1 범례(35–45 cycles)의 cycle 수가 서로 다르다."
+ },
+ "pinheiro2012": {
+  "short": "Pinheiro 외",
+  "aim_ko": "국가 계량기관이 독립적으로 ddPCR의 직선성, 정밀도, droplet 부피를 재고 chamber 방식 dPCR과 결과를 비교하려 했다.",
+  "ko_summary": "호주 국가 계량기관(NMI)이 Bio-Rad ddPCR 시제품의 성능을 독립적으로 평가했다. Lambda DNA 희석 계열에서 양성 droplet 비율 0.16–99.6% 범위에 걸쳐 선형이었다. 두 방식을 비교한 실험에서 농도의 상대 확장불확도는 5% 미만(3.2%, 4.2%)으로 chamber 방식 dPCR(BioMark)보다 작았고, 20 µL당 37·142 copies의 저농도에서는 30%·13%로 커졌다. 현미경으로 잰 평균 droplet 부피는 0.868 nL로 제조사 값 0.89 nL와 맞았고, 반복 정밀도 오차는 주로 well 사이의 droplet 부피 차이에서 왔다.",
+  "lessons_ko": [
+   "threshold는 채널마다 양성 cluster와 음성 cluster 평균의 중간에 하나를 두고 모든 well에 똑같이 적용하는 것이 기본 출발점이다.",
+   "clog이 생기거나 droplet 수가 지나치게 적은 well은 계산에서 뺀다.",
+   "20 µL를 넣어도 채택된 droplet은 well당 10,000–18,000개였다. 농도 계산에는 생성된 수가 아니라 채택된 수가 들어간다.",
+   "시약을 깨끗이 만들어도 NTC에서 양성 droplet이 2–3개 나왔으니, 저농도 시료는 NTC 배경과 비교해 판정한다.",
+   "CNV 같은 비율은 표적과 기준 유전자를 한 well에서 duplex로 재면 부피 불확도가 빠져 더 정밀해진다."
+  ],
+  "note_ko": "'100% ramp rate'가 95 °C 활성화 단계에도 적용되는지 원문 문장이 모호하다."
+ },
+ "kosir2017": {
+  "short": "Košir 외",
+  "aim_ko": "droplet 부피가 generator, supermix, 실험자, 카트리지에 따라 얼마나 달라지는지 재고, 그 차이가 절대정량 값에 주는 영향을 확인하려 했다.",
+  "ko_summary": "슬로베니아와 이탈리아의 두 계량기관이 광학 현미경으로 droplet 부피를 직접 재서 generator와 supermix 종류의 영향을 비교했다. DG8 수동 generator와 Supermix for Probes (no dUTP) 조합은 평균 0.715 nL, DG32 자동 generator는 0.739 nL, EvaGreen Supermix는 0.778 nL로, 모두 QuantaSoft 설정값 0.85 nL보다 작았다. 고정값 대신 실측 부피로 계산하면 copy 수가 DG8에서 15.9%, DG32에서 13.1% 달라졌지만, 두 표적의 비율(GM%)은 부피 가정의 영향을 받지 않았다.",
+  "lessons_ko": [
+   "copies/µL는 소프트웨어에 들어간 droplet 부피 가정에 반비례하므로(부피를 크게 잡으면 낮게 나온다), 결과에 QuantaSoft 버전과 부피 설정값을 함께 적는다.",
+   "Probe용과 EvaGreen용 supermix는 droplet 크기가 달랐으니, 화학을 바꾼 결과끼리 절대 농도를 그대로 비교하지 않는다.",
+   "카트리지 안 위치와 카트리지 사이의 부피 차이는 유의하지 않았다. 같은 droplet 영상을 두 분석자가 따로 분석해도 평균 부피가 같았다(피펫팅한 사람의 차이를 본 것은 아니다).",
+   "target/reference 비율은 두 표적을 같은 반응에서 재므로 부피 가정이 비율에서 상쇄되어, 절대 농도보다 부피 오차에 강하다.",
+   "이 연구는 20 µL 반응당 droplet이 10,000개 미만인 well을 분석에서 뺐다."
+  ],
+  "note_ko": "논문은 QX100 DG8과 QX200 AutoDG만 다룬다. 수동 QX200 Droplet Generator에도 같은 결과가 적용되는지는 확인 필요."
+ },
+ "dmiqe2020": {
+  "short": "dMIQE 그룹",
+  "aim_ko": "디지털 PCR 실험을 다른 사람이 평가하고 재현할 수 있도록 논문에 꼭 보고할 최소 정보를 정하려 했다.",
+  "ko_summary": "2013년 dMIQE 지침을 새 장비와 분석법에 맞춰 고친 보고 지침이다. 논문에 꼭 적어야 할 항목을 간이 체크리스트(Supplemental Table 1)로 정리했고, assay 최적화, 대조군, threshold 설정, rain, partition 부피, 오차 추정을 해설한다. EvaGreen 예시에서 rain을 양성에서 빼자 copy 수가 17% 과소추정되었고, partition이 10,000개를 넘으면 대부분의 농도 범위에서 상대 불확도가 5% 미만이라고 설명한다.",
+  "lessons_ko": [
+   "실험마다 dMIQE 간이표를 기록 양식으로 써서 추출, 반응 조성, cycling, 대조군, partition 수, droplet 부피 설정값, 소프트웨어 버전을 남긴다.",
+   "NTC는 매 run 넣고, target만 없는 같은 배경의 음성대조와 실제 시료와 비슷한 양성대조를 따로 둔다.",
+   "threshold는 대조군을 보고 수동으로 정하고 스크린샷을 남기며, probe 배치가 바뀌면 다시 확인한다.",
+   "rain은 버리기 전에 원인을 찾는다. annealing 온도, elongation 시간, cycle 수, 억제물질을 점검한다.",
+   "Poisson 신뢰구간에는 피펫팅과 sampling 오차가 빠져 있으니 technical replicate를 둔다."
+  ],
+  "note_ko": "이 논문에는 정정 공지(PMID 33141900)가 있다. 정정 내용은 확인 필요. Fig 2C·2A의 범례와 x축 값이 서로 다르며, 이 요약은 범례를 따랐다."
+ },
+ "lievens2016": {
+  "short": "Lievens 외",
+  "aim_ko": "dPCR assay의 품질을 숫자로 판정하는 기준을 통계적으로 정하고, 정량 결과를 받아들일 조건을 제시하려 했다.",
+  "ko_summary": "식품 GMO 검사용 qPCR assay 12개를 QX200으로 옮겨, dPCR assay가 튼튼한지 판정하는 세 가지 기준을 제안했다. 형광 집단은 두 개뿐이어야 하고, peak resolution(Rs)은 2.5 이상, rain은 전체 droplet의 2.5% 미만이어야 한다. 또 Poisson 신뢰구간은 표적이 많을 때 실제 변동을 크게 과소평가하므로, 독립 반복의 SD로 구간을 잡는 방법을 제시했다.",
+  "lessons_ko": [
+   "새 assay는 droplet의 약 절반이 양성인 농도(λ 약 0.7)로 돌려 집단 수, Rs, rain 비율을 확인한다.",
+   "threshold는 음성 cloud 바로 위에 둔다. rain droplet에도 표적이 들어 있어서 threshold를 높이면 copy 수가 과소평가된다.",
+   "세 번째 형광 덩어리가 보이면 비특이 산물을 의심하고 annealing gradient나 primer 재설계를 검토한다.",
+   "저자들은 rain을 줄이는 데 primer 재설계가 가장 효과적일 수 있다고 제안했다. 표적 서열을 바꾸기 어려우면 sonication이나 cycle 수 증가가 도움이 될 수 있다고 했다.",
+   "Poisson 신뢰구간만 믿지 말고 독립 반복을 두어 실제 변동을 본다."
+  ],
+  "note_ko": "Table 1의 '% Rain' 열이 비율인지 %인지 논문 자체가 모호하다."
+ },
+ "jones2014": {
+  "short": "Jones 외",
+  "aim_ko": "qPCR assay를 ddPCR에 맞게 조정하는 방법을 보이고, 저농도 정량을 정확하게 하는 threshold 설정 도구를 제시하려 했다.",
+  "ko_summary": "사람 albumin과 HIV-1 DNA를 재는 qPCR assay를 ddPCR로 옮기면서 probe 농도와 threshold 위치의 영향을 봤다. qPCR 최적값인 probe 500 nM에서는 물 대조에 false positive가 생기고 33,000 copies를 넣었을 때 15,258 copies만 측정되었으며, 125 nM에서 기대값에 가장 가까웠다. 또 농도를 아는 대조 well로 양성과 음성의 경계를 정하고 rain을 빼는 'definetherain' 도구를 만들어, 3,000 copies 미만에서 QuantaSoft보다 오차를 유의하게 줄였다.",
+  "lessons_ko": [
+   "qPCR에서 쓰던 probe 농도를 그대로 옮기지 말고, 125, 250, 500 nM 정도로 titration하며 NTC를 같이 돌려 고른다.",
+   "probe를 125 nM 아래로 낮추면 양성과 음성 구분이 오히려 나빠졌다.",
+   "QuantaSoft 자동 threshold는 음성 쪽 가까이 걸려 rain 대부분을 양성으로 세므로, 저농도 시료는 threshold를 눈으로 확인한다.",
+   "NTC는 duplicate 이상 넣는다. 저농도에서는 false positive 몇 개가 결과를 크게 바꾼다.",
+   "대조 well로 threshold를 정할 때는 시료와 같은 plate, 같은 조건의 대조를 쓴다."
+  ],
+  "note_ko": "Fig. 1d 물 대조의 well별 값과 Fig. 4의 r·기울기·p값은 그림에만 있다. definetherain 사이트와 GitHub 저장소가 지금도 열리는지는 확인 필요."
+ },
+ "witte2016": {
+  "short": "Witte 외",
+  "aim_ko": "Listeria prfA ddPCR assay에서 rain에 영향을 주는 조건을 체계적으로 찾아 모호한 결과를 줄이려 했다.",
+  "ko_summary": "Listeria monocytogenes prfA probe assay에서 생기는 rain을 줄이려고 화학 조건과 PCR 조건을 하나씩 바꿔 봤다. probe 농도, 염료, quencher, MgCl2, dNTP, 효소량을 바꿔도 rain은 줄지 않았고, ramp를 2°C/s 이하로 낮추고 변성과 결합신장 시간을 늘리고 cycle 수를 늘리자 분리가 좋아졌다. 1.5×10^3–1.5×10^5 copies 시료에서 threshold 위치에 따른 양성 droplet 수 차이는 최적화 전 12–15%에서 최적화 후 0.11–1.4%로 줄었다. 저자들은 최적화 후 rain이 양성 droplet의 1% 미만이라고 적었다.",
+  "lessons_ko": [
+   "rain이 많으면 시약 조성보다 thermal profile(ramp 2°C/s 이하, 단계 시간 연장, cycle 수 증가, annealing gradient)부터 점검해 본다. 이 assay에서는 화학 조건이 아니라 cycling 조건이 효과가 있었지만, 이 점검 순서는 논문이 권한 것이 아니다.",
+   "gradient run에서는 rain이 평소보다 강했고, 저자들은 ramp를 바꿀 수 없는 것이 원인일 것이라고 추정했다. gradient로는 최적 온도만 고르고, 고른 온도는 일반 프로그램에서 다시 확인한다.",
+   "threshold 값을 결과와 함께 기록하고, rain이 많으면 threshold를 손보기 전에 assay부터 최적화한다.",
+   "입력이 너무 많으면 모든 droplet이 양성이 되어 정량할 수 없으니 고농도 시료는 희석한다.",
+   "최적화 조건은 C1000 Touch에서 얻은 결과라서 T100에서는 다시 확인해야 한다."
+  ],
+  "note_ko": ""
+ },
+ "milbury2014": {
+  "short": "Milbury 외",
+  "aim_ko": "디지털 PCR 변이 assay의 LoB와 LoD를 음성 시료의 false positive 분포로 정하는 절차를 세우려 했다.",
+  "ko_summary": "디지털 PCR 변이 검출 assay의 LoB(Limit of Blank)와 LoD(검출 한계)를 정하는 통계 절차를 단계별로 제시했다. EGFR T790M과 L858R assay에 야생형 DNA만 넣은 음성 시료(각각 58개, 71개)를 돌려 false positive 수를 Poisson 분포로 다뤘고, 같은 방법을 다른 암 변이 assay 16개에 적용했다. NTC에서는 false positive가 없었지만 야생형 DNA 음성 시료에서는 나왔고, false positive가 0이어도 위음성을 5% 아래로 두려면 시료에 진짜 변이 분자가 평균 3개 이상 들어 있어야 했다. 장비가 RainDance(5 pL droplet)이므로 통계 방법만 가져다 쓴다.",
+  "lessons_ko": [
+   "LoD는 NTC(물)만으로 정할 수 없다. 표적만 없는 실제 배경 DNA를 시료와 비슷한 양으로 넣은 음성 시료를 돌린다.",
+   "CLSI 권장대로 음성 시료를 60개 이상 모아 평균 false positive 수(ΛFP)를 구하고 LoB와 LoD를 계산한다.",
+   "LoD 3은 관측한 양성 droplet 수가 아니라 시료에 들어 있는 진짜 변이 분자의 평균 수다. 배경(ΛFP)이 0이어도 평균 3개는 들어 있어야 하나도 못 잡을 확률이 5% 아래가 된다.",
+   "Excel에서 p = 1 − POISSON.DIST(관측 양성 수 − 1, ΛFP, TRUE)로 시료가 음성 배경과 다른지 판정할 수 있다.",
+   "gate와 threshold는 한 번 정해 음성 시료와 실제 시료의 모든 well에 똑같이 적용한다."
+  ],
+  "note_ko": "Table A7의 LoD 64.0이 Table 6 식(LoB 50.1 → 약 63.1)과 정확히 맞지 않는다(논문 자체 불일치)."
+ },
+ "huang2026": {
+  "short": "Huang 외",
+  "aim_ko": "세균, 진균, 사람 DNA의 절대량을 한 반응에서 재서 metagenome 연구의 host DNA 제거 효과를 점검하는 ddPCR assay를 만들려 했다.",
+  "ko_summary": "QX200에서 세균 16S, 진균 18S, 사람 RPP30을 한 반응에서 재는 multiplex probe ddPCR을 만들고 검증했다. 같은 FAM 채널의 두 표적은 형광 진폭 차이로 구분했고, LoD는 16S가 약 3 copies/µL, 18S가 1–2 copies/µL였다. 표적이 없어야 할 반응(물 NTC 포함)에서도 16S가 약 1–2 copies/µL 나와 LoB를 약 2 copies/µL로 잡았는데, 제조사는 Supermix에 남은 미량의 E. coli DNA를 원인으로 설명했다. 이 assay로 host DNA 제거 키트 두 종의 성능을 비교했고, 세균 DNA에 오염된 primer/probe lot도 찾아냈다.",
+  "lessons_ko": [
+   "16S처럼 어디에나 있는 표적은 시약에서도 배경이 나오므로, 물 NTC와 표적이 없는 DNA(사람·진균 DNA 등) 대조를 여러 run에서 재어 LoB를 정한다.",
+   "시약 lot을 바꾸면 본 실험 전에 NTC로 먼저 확인한다.",
+   "annealing 온도는 gradient로 정하되, 판단 기준은 농도보다 양성과 음성 cluster의 분리다.",
+   "master mix나 첨가제를 바꾸면 cluster 위치가 달라지니 다시 검증한다. 이 assay에서는 DTT가 오히려 분리를 나쁘게 했다.",
+   "16S copies/µL는 세균 수가 아니다. 세포 수로 바꿀 때는 genome당 16S copy 수를 반영한다."
+  ],
+  "note_ko": "'22 µL 반응에 약 66 genome equivalents'는 '약 10 bacterial cells'·genome당 16S 6 copy와 산술적으로 맞지 않는다(3 copies/µL × 22 µL = 16S 66 copies ≈ 11 genome). 논문 자체 불일치."
+ },
+ "dingle2013": {
+  "short": "Dingle 외",
+  "aim_ko": "반응을 droplet으로 나누면 PCR 억제물질에 더 잘 견디는지 같은 assay의 qPCR과 비교해 확인하려 했다.",
+  "ko_summary": "같은 CMV primer·probe 서열로 qPCR과 ddPCR(QX100)을 돌리고(ddPCR용은 gB probe의 형광 표지와 두 probe의 quencher를 바꿈), 반응에 SDS, heparin, EDTA를 단계별로 넣어 억제 곡선과 IC50을 비교했다. SDS와 heparin에서는 ddPCR의 IC50이 qPCR보다 0.5 log 넘게 높아 억제에 더 강했지만, EDTA에서는 차이가 없었다. 부분적으로 억제된 droplet은 1D plot에서 양성과 음성 사이에 나타났고, threshold 위치에 따라 ddPCR의 억제 곡선이 달라졌다.",
+  "lessons_ko": [
+   "농도를 믿기 전에 1D plot을 well마다 보고, 양성과 음성 사이로 내려온 droplet이 많으면 부분 억제를 의심한다.",
+   "억제된 well에서 threshold를 깨끗한 양성 근처에 높게 두면 양성을 덜 센다. 음성 band 바로 위에 두되 NTC보다는 위에 있어야 한다.",
+   "ddPCR이 모든 억제물질에 강한 것은 아니다. EDTA에서는 qPCR보다 나은 점이 없었고, 저자들은 억제 방식이 달라서일 수 있다고만 추정했다. 그러니 EDTA가 의심되면 제거하거나 희석한다(이 대처는 논문에 나온 것이 아니다).",
+   "한 희석 계열에는 기록해 둔 threshold 하나를 똑같이 적용한다."
+  ],
+  "note_ko": "'>99.99% probability of difference'를 낸 통계 방법은 논문에 적혀 있지 않다."
+ },
+ "racki2014": {
+  "short": "Rački 외",
+  "aim_ko": "식물과 환경 시료에 흔한 PCR 억제물질에 RT-ddPCR이 RT-qPCR보다 잘 견디는지 비교하려 했다.",
+  "ko_summary": "Pepper mild mottle virus(PMMoV)의 RT-qPCR assay를 one-step RT-ddPCR로 옮기고, 종자, 잎, 토양 추출물과 하수처리장 방류수, 그리고 pectin, dextran sulfate, tannic acid, humic acid에 대한 내성을 비교했다. RT-qPCR이 완전히 억제되는 dextran sulfate와 humic acid 농도에서도 RT-ddPCR은 억제에 유의하게 더 잘 견뎠지만, tannic acid와 고농도 종자 추출물은 두 방법을 모두 강하게 억제했다. 토양 추출물과 humic acid가 고농도일 때는 오히려 RT-ddPCR 농도가 과대추정되었다.",
+  "lessons_ko": [
+   "droplet 수 QC 기준을 실험 전에 정해 둔다. 이 논문은 accepted droplet이 8,000개 미만인 반복을 뺐다.",
+   "ddPCR도 억제물질에서 자유롭지 않으니, polyphenol이 많은 식물 시료는 정제를 생략하지 않는다.",
+   "토양이나 하수 시료는 추출물을 희석한 계열로 결과가 일관되는지 확인한다. 억제 때문에 값이 높게 나올 수도 있다.",
+   "종자 추출물 같은 시료 성분이 음성 cluster를 올려 자동 threshold가 틀릴 수 있으니(저자들은 FAM 채널 자체 형광을 가장 그럴듯한 원인으로 추정했다), 1D plot을 보고 필요하면 수동으로 정한다.",
+   "plate마다 NTC와, 물에 같은 양의 표적을 넣은 억제 대조(NIC)를 둔다."
+  ],
+  "note_ko": "rain ≤0.01%, 평균 12,665 droplets, CV 11%의 세부 자료는 Additional file 1에 있다."
+ },
+ "dong2015": {
+  "short": "Dong 외",
+  "aim_ko": "QuantStudio 12k Flex의 정확도와 측정 불확도에 영향을 주는 요인을 평가하고, 인증 plasmid 표준물질(pNIM-001)로 dPCR 장비 4종의 정확도와 불확도를 비교하려 했다.",
+  "ko_summary": "인증 plasmid 표준물질(pNIM-001)로 디지털 PCR 장비 4종(BioMark, QuantStudio 12k, QX100, RainDrop)의 정확도와 측정 불확도를 비교했다. droplet 방식인 QX100과 RainDrop에서는 선형화하지 않은 plasmid가 선형화한 것의 절반 이하로 측정되었고, 1D plot에 양성과 음성 사이 smear가 생겼다. partition 부피를 보정하자 QX100은 인증값의 97.5%로 측정되었다.",
+  "lessons_ko": [
+   "양성대조나 표준으로 쓸 원형 plasmid는 ddPCR 전에 선형화한다.",
+   "선형화 효소는 amplicon 안을 자르지 않는 것으로 고르고 plasmid 지도에서 절단 위치를 먼저 확인한다. 이 논문은 EcoRI를 썼다.",
+   "1D plot에 smear(rain)가 보이면 threshold로 맞추기 전에 주형 상태를 먼저 의심한다.",
+   "QX100 측정 불확도의 87.75%는 반복 정밀도에서, 8.74%는 droplet 부피에서 왔다. 반복 well을 늘리면 불확도가 줄어든다는 판단은 이 사이트의 해석이며, 논문은 반복 수를 따로 권하지 않았다."
+  ],
+  "note_ko": ""
+ },
+ "hindson2013": {
+  "short": "Hindson 외",
+  "aim_ko": "miRNA 정량에서 ddPCR과 real-time PCR의 정밀도, 민감도, 재현성을 체계적으로 비교하려 했다.",
+  "ko_summary": "합성 miRNA 6종을 물과 혈장 RNA에 희석하고, 같은 PCR 반응액을 나눠 ddPCR과 real-time PCR로 동시에 측정했다. 물에 희석한 계열에서 ddPCR의 CV는 real-time PCR보다 37–86% 낮았고 혈장 RNA에서도 변동이 더 작았지만, 민감도는 miRNA마다 달라 항상 더 높지는 않았다. 전립선암 환자 20명과 대조군 20명의 혈청 miR-141에서는 ddPCR의 측정 변동이 평균 7배 작았고, 환자와 대조군을 더 잘 구분했다(ROC AUC 0.770 대 0.645).",
+  "lessons_ko": [
+   "ddPCR의 강점은 민감도보다 정밀도와 재현성이다. 작은 농도 차이를 가려야 할 때 특히 유리하다.",
+   "RNA는 RT를 먼저 따로 하고 cDNA를 ddPCR에 넣는 2단계 방식으로도 잘 정량된다.",
+   "두 방법을 공정하게 비교하려면 같은 반응액을 나눠 양쪽에서 돌린다.",
+   "반복 well의 droplet을 합쳐 metawell로 분석하면 신뢰구간이 좁아진다.",
+   "희석 계열마다 NTC를 넣어 LOD 계산의 기준으로 삼는다."
+  ],
+  "note_ko": "Supp. Table 6의 250 copies/µL 검출 효율이 물과 혈장 중 어느 시료에서 잰 것인지 논문에 없다. RT 반응은 4:1 비율과 7 µL 입력이면 35 µL인데 논문은 34 µL로 적었다(논문 자체 불일치). Supp. Tables 2·3의 전체 평균 CV를 어떻게 평균 냈는지 적혀 있지 않다."
+ },
+ "taylor2017": {
+  "short": "Taylor 외",
+  "aim_ko": "표적이 적은 gene expression 실험에서 qPCR과 ddPCR 중 무엇을 쓸지 고르는 기준을 세우려 했다.",
+  "ko_summary": "농도가 낮은 합성 DNA를 같은 반응액에 넣고 나눠 qPCR(CFX96)과 EvaGreen ddPCR(QX200)로 비교했고, RT 반응액을 섞어 cDNA 시료의 오염을 흉내 냈다. 오염이 없으면 두 방법이 비슷했지만, 오염 수준이 시료마다 다르면 qPCR은 %CV가 60–87%로 2배 희석을 구분하지 못했고 ddPCR은 7–30%로 2배 차이를 재현했다. 저자들은 Cq 29 이상의 적은 표적이거나 시료마다 순도가 다를 때 ddPCR을 쓰라고 권한다.",
+  "lessons_ko": [
+   "표적이 적거나(Cq 29 이상) 시료마다 순도가 다를 수 있으면 ddPCR을, 시료가 깨끗하고 표적이 충분하면 qPCR을 고려한다.",
+   "RT 반응액 자체가 PCR을 억제하므로 시료마다 cDNA 부피를 같게 맞추고 되도록 적게 넣는다.",
+   "ddPCR에서 억제는 농도보다 rain 증가로 먼저 드러나니, rain이 늘면 정제나 희석을 검토한다.",
+   "ddPCR로 gene expression을 볼 때도 reference gene 정규화를 권한다.",
+   "1저자가 Bio-Rad 소속이고 인위적 오염 모델이므로, 실제 미생물이나 환경 시료에서는 따로 확인한다."
+  ],
+  "note_ko": "희석 단계별 ddPCR copies/µL와 p값은 Fig. 4B, 4반복 qPCR의 정규화 값(ΔΔCq)과 p값은 Fig. 4D 그림 속 표에 있다. log 변환 p값 0.0572·0.1029가 어느 두 희석(1/2 vs 1/4, 1/4 vs 1/8)의 비교인지 문장이 모호하다."
+ },
+ "hayden2013": {
+  "short": "Hayden 외",
+  "aim_ko": "CMV 정량에서 ddPCR과 real-time PCR의 직선성, 검출 한계, 정확도, 변동을 비교하려 했다.",
+  "ko_summary": "CMV viral load 검사에서 ddPCR(QX100)과 실험실 real-time PCR을 표준물질과 임상 혈장 50개로 비교했다. real-time PCR의 LOD가 NIST와 WHO 표준 모두에서 1 log 낮아 더 민감했고, 저자들은 ddPCR에 넣은 주형 부피가 4배 적었던 점을 원인으로 들었다. WHO와 AcroMetrix 표준의 높은 농도에서는 ddPCR의 반복 변동이 유의하게 더 작았고, NIST 표준에서는 유의한 차이가 없었다. LOD 근처 시료가 많은 임상 시료에서는 real-time PCR의 변동이 더 작았다.",
+  "lessons_ko": [
+   "ddPCR이 항상 qPCR보다 민감한 것은 아니다. 반응에 실제로 들어간 주형 copy 수가 민감도를 정한다.",
+   "ddPCR LOD보다 낮아 일부 반복만 양성인 농도에서는 반복값이 크게 흩어지니 반복을 두고, 모든 반복이 양성인 최저 농도처럼 LOD 기준을 미리 정한다.",
+   "결과는 반응 1 µL당 copies이므로, 시료 농도로 바꾸는 계산식을 실험 노트에 미리 적어 둔다.",
+   "droplet 생성이나 판독 실패로 well을 잃을 수 있으니 반복 well을 여유 있게 잡는다.",
+   "WHO 표준 4 log10 IU/mL 이상, AcroMetrix 표준 4.48 log10 IU/mL 이상에서는 ddPCR의 반복 변동이 유의하게 작았다. NIST 표준에서는 높은 농도에서도 차이가 유의하지 않았다."
+  ],
+  "note_ko": "기울기 0.93–1.04와 투입 부피에 대한 세부 자료는 보충자료(Tables S1–S3)에 있다. PCR 조건표 첫 단계의 이름은 논문에 없다."
+ },
+ "plotka2017": {
+  "short": "Plotka 외",
+  "aim_ko": "EvaGreen 한 가지 색 ddPCR로 세균의 plasmid copy 수를 간단하고 정확하게 재는 방법을 만들려 했다.",
+  "ko_summary": "EvaGreen ddPCR로 E. coli DH5α 안의 pBR322 plasmid copy 수를 쟀다. plasmid 유전자(bla)와 염색체 유전자(dxs)의 농도 비로 copy 수를 구했고, amplicon 길이를 69 bp와 160 bp로 다르게 설계해 한 well에서 두 표적을 형광 세기로 구분했다. 결과는 qPCR과 맞았지만 DNA 추출법에 따라 크게 달라져, 실리카 컬럼은 평균 20.5, bead-beating은 7.3 copies/chromosome이었다. 컬럼에서 염색체 DNA 회수율(46.5%)이 plasmid DNA(87.4%)보다 낮았던 것이 원인으로 제시되었다.",
+  "lessons_ko": [
+   "EvaGreen 실험에도 NTC를 넣어 오염과 primer-dimer를 감시한다.",
+   "annealing 온도는 50–62°C 범위에서 최적화해 정한다. 이 논문은 58°C를 골랐고, gradient run을 썼는지는 적혀 있지 않다.",
+   "EvaGreen은 amplicon이 길수록 양성 형광이 밝아서, 길이를 다르게 설계하면 한 well에서 두 표적을 나눌 수 있다.",
+   "표적과 기준 유전자의 비율은 추출법에 따라 달라질 수 있으니, 같은 추출법끼리 비교하고 추출법을 기록한다.",
+   "반응액을 실온에 3분 두고 DG8에 넣었고, droplet 전체(40 µL)를 plate로 옮겨 PX1으로 밀봉했다. droplet 생성부터 밀봉까지는 이 사이트의 장비 흐름과 같다."
+  ],
+  "note_ko": "본문 반복값(BB 247/36.6/6.7, QIA 242/12/20.17)이 멀티플렉스 tube인지 단일 tube인지 논문에 없다. annealing 50–62 °C 최적화 자료는 'data not shown'이다."
+ },
+ "falco2025": {
+  "short": "Falcó 외",
+  "aim_ko": "하수와 슬러지의 항생제 내성 유전자를 재는 농축법과 검출법(qPCR, ddPCR)을 같은 시료로 비교해, 시료에 맞는 방법을 고르는 근거를 만들려 했다.",
+  "ko_summary": "처리 하수와 하수 슬러지에서 항생제 내성 유전자(ARG) 4종(tet(A), blaCTX-M group 1, qnrB, catI)을 두 가지 농축법과 qPCR, ddPCR로 비교했다. 하수에서는 ddPCR이 qPCR보다 민감해, 알루미늄 침전으로 농축한 시료에서 tet(A), qnrB, catI가 1 log 넘게 높게 측정되었다. 반면 슬러지에서는 qPCR 값이 더 높았고 DNA를 1,000배 희석하자 ddPCR 신호가 크게 올라, 억제와 포화가 원인으로 제시되었다. phage 분획에서도 ARG가 검출되었다.",
+  "lessons_ko": [
+   "표적마다 화학을 따로 고를 수 있다. 이 논문은 tet(A)는 probe로, 나머지 세 유전자는 EvaGreen으로 쟀다.",
+   "run마다 양성대조 2개와 음성대조 2개를 넣고, 그 대조를 보고 plate마다 threshold를 수동으로 정했다.",
+   "시료는 duplicate로 돌리고 두 well이 모두 양성일 때만 양성으로 판정했다.",
+   "유기물이 많은 시료는 ddPCR도 억제되거나 포화될 수 있으니, 희석 계열로 droplet 분리와 반복 일치를 확인한다.",
+   "장비가 QX200 AutoDG라서 수동 DG의 조건과 다를 수 있다."
+  ]
+ },
+ "miotke2014": {
+  "short": "Miotke 외",
+  "aim_ko": "probe 없이 EvaGreen만으로 copy number와 점돌연변이를 한 well에서 정량하는 저비용 방법을 보이려 했다.",
+  "ko_summary": "EvaGreen 한 가지 색으로 한 well에서 두 표적을 재는 방법을 만들었다. EvaGreen 형광은 amplicon이 길수록 세지는데(약 500 bp까지), 표적과 기준 유전자의 amplicon 길이를 다르게 하거나 primer 5′ 끝에 길이가 다른 꼬리를 붙여 양성 droplet 집단을 나눴다. 이 방법으로 G6PD copy number 1–4를 정수에 가깝게 구분했고, BRAF V600E 변이 비율을 TaqMan probe assay와 비슷하게 측정했으며, 1% 미만의 변이도 정량했다.",
+  "lessons_ko": [
+   "EvaGreen으로도 amplicon 길이를 달리하면 한 well에서 두 표적을 나눌 수 있지만, 길이 차이가 실제 형광 차이로 이어지는지 먼저 확인한다.",
+   "annealing 온도 gradient로 집단이 가장 잘 갈리는 온도를 고른다. FLT3와 UC1 쌍은 60°C였다.",
+   "EvaGreen은 DNA에 비특이적으로 붙어서, 주형을 많이 넣을수록 음성 droplet 형광이 올라가고 양성과의 간격이 줄어든다.",
+   "500 bp보다 긴 amplicon은 형광이 떨어지고 중간 droplet이 늘었으니 amplicon은 짧게 설계한다.",
+   "tandem copy가 이어진 gDNA는 제한효소(이 논문은 EcoRI)로 잘라 copy가 droplet에 독립적으로 나뉘게 한다."
+  ],
+  "note_ko": "NCIH716의 FLT3 copy number가 본문은 약 3.5, Figure 4B 기대선은 약 3.2로 서로 다르다. swap 실험의 '0.26'은 mutant:WT를 wild-type:mutant로 잘못 적은 것으로 보이지만 논문이 정정하지 않았다."
+ },
+ "whale2016": {
+  "short": "Whale 외",
+  "aim_ko": "두 채널 장비에서 두 개보다 많은 표적을 정확히 재는 multiplex 원리와 주의점을 정리하려 했다.",
+  "ko_summary": "디지털 PCR에서 한 반응으로 여러 표적을 재는 multiplex 방식을 종류별로 정리한 리뷰다. 표준 duplex, SNV용 경쟁 duplex, drop-off assay, EvaGreen의 amplicon 길이 multiplex, 같은 색 probe의 농도를 달리한 진폭 기반 multiplex를 2D plot 모양과 함께 설명하고, 음성 partition 수로 λ를 계산하는 식을 정리했다. 또 표적 연결(linkage), probe 교차 결합, 형광 bleed-through, partition 안의 경쟁(PSC), rain처럼 정량을 흔드는 요인과 이를 확인하는 실험 설계를 제시했다.",
+  "lessons_ko": [
+   "duplex는 피펫 오차가 줄어 작은 차이를 재기 좋지만, 먼저 2D plot에서 assay 형태에 맞는 cluster(표준 duplex는 네 개, drop-off assay는 세 개)가 제자리에 있는지 본다.",
+   "assay 최적화 때는 WT만, 변이만 넣은 대조를 λ 약 0.7로 singleplex와 duplex에서 모두 돌려 bleed-through와 교차 결합을 본다. 50:50 혼합 대조는 duplex로 돌리는데, 각 λ 약 0.7에서는 partition 안의 경쟁(PSC)과 특이성을, 각 λ 0.025 미만에서는 교차 결합과 bleed-through를 확인한다.",
+   "시료가 진하면 한 partition에 여러 copy가 들어가 경쟁 효과가 커지므로, 희석하면 나아질 수 있다.",
+   "rain은 아주 드문 경우가 아니면 분석에서 빼지 말고 양성이나 음성 중 하나로 분류하며, 어느 쪽으로 할지는 음성 시료를 보고 정한다.",
+   "가까이 붙은 tandem copy는 같은 droplet에 들어가 과소정량될 수 있다."
+  ],
+  "note_ko": "'Stilla Narcia'는 Naica의 오기로 보인다. Section 3.1과 Fig. 2A 범례의 probe 비율이 서로 다르다."
+ },
+ "sze2014": {
+  "short": "Sze 외",
+  "aim_ko": "세균이 아주 적은 폐 조직에서 ddPCR이 qPCR보다 16S 총량을 더 잘 재는지 확인하려 했다.",
+  "ko_summary": "폐 조직 32개(대조군 16, 중등도 COPD 16)의 세균 16S 양을, SYBR Green qPCR용 16S assay를 옮긴 ddPCR(QX200, T100)과 qPCR로 비교했다. 두 방법의 평균 16S 값은 다르지 않았지만, ddPCR은 물 음성대조의 값이 더 낮고(ddPCR 0.55 16S/µL, qPCR 1.00 16S copies로 단위가 다르게 적혀 있다) 반복 간 CV도 작았다(0.18 대 0.62). ddPCR 값은 폐기종 정도(Lm)와 CD4 T세포 같은 조직 지표와도 더 강하게 상관했다.",
+  "lessons_ko": [
+   "세균량이 적은 시료의 16S 정량은 먼저 시료가 물 NTC 배경보다 확실히 높은지 확인한다.",
+   "threshold는 예비 실험에서 양성과 음성을 잘 가르는 값(20000)으로 정했다. 모든 시료에 같은 값을 썼는지는 논문에 없으니, 정한 값을 기록하고 연구 내내 유지한다.",
+   "PCR은 이 사이트의 3D 실습과 같은 T100에서 ramp 2°C/s로 돌렸다.",
+   "저자들은 표적이 약 10^5 copies를 넘으면 희석하거나 qPCR을 쓰라고 했다. 다만 이 수가 well당인지 µL당인지는 적지 않았다."
+  ],
+  "note_ko": "Figure 4 상관의 표본 수가 본문에 없다. ddPCR 시약(supermix·EvaGreen 여부)이 적혀 있지 않고, 'SYBR green assay'라고 하면서 서론은 probe를 언급한다(논문 자체 불일치). CV 계산 방법, threshold를 well마다 정했는지 전체에 같게 썼는지, '~10^5 copies' 상한의 단위도 적혀 있지 않다."
+ },
+ "dobnik2016": {
+  "short": "Dobnik 외",
+  "aim_ko": "색 채널 두 개(FAM·HEX)에 표적을 두 개씩 넣어, 한 반응에서 표적 4개를 정량하는 ddPCR 분석법을 만들고 성능을 검증했다.",
+  "ko_summary": "같은 채널의 두 표적에 primer 농도나 probe 농도, 또는 둘 다를 다르게 주어 양성 droplet의 형광 세기(amplitude)를 갈라놓는 방식으로 4-plex 분석법 두 가지를 만들었다(QX100). 4-plex 결과는 단일 표적(simplex) 결과와 비교해 치우침이 20%를 넘지 않았다(Table 1). 정량한계(LOQ)는 반응당 23–42 copies, 검출한계(LOD)는 반응당 9–18 copies였다(Table 2). 다른 표적이 70,000 copies 이상 있어도 20–40 copies 표적을 검출했다.",
+  "lessons_ko": [
+   "한 채널에 두 표적을 넣으려면 primer 또는 probe 농도를 다르게 해 양성 droplet의 세기를 갈라놓는다.",
+   "모든 cluster가 보이는 양성 대조군을 먼저 분석해 문턱값 위치를 잡고, 시료에 그 위치를 참고한다.",
+   "문턱값 숫자를 다른 연구실, probe 묶음, Reader 보정 상태에 그대로 옮겨 쓰지 않는다. 같은 분석법에서도 크게 달라졌다.",
+   "양이 아주 많은 표적의 rain이 같은 채널의 다른 표적 cluster에 걸려 거짓 양성을 만들 수 있다.",
+   "농도 계산에 쓴 droplet 부피(이 논문은 0.85 nL)를 보고한다."
+  ],
+  "note_ko": "Supplementary Table S2의 MIR162 probe 서열이 MON810 probe와 같다. 조판 오류로 보이므로 EURL 방법서(QT-EVE-ZM-022)로 확인한다. supermix·주형 부피·droplet 생성·cycling은 이 논문이 인용한 Dobnik 2015(ref 22)에 있다. ddPCR Calculator 앱이 지금도 작동하는지는 확인 필요."
+ }
+}

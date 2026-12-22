@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QX200 ddPCR 실습 설명서</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="t">QX200 ddPCR 실습 설명서</div>
+    <div class="s">실제 장비 사진으로 만든 3D · 드래그로 회전, 휠로 확대 · 번호를 누르면 설명</div>
+  </div>
+  <nav class="views" aria-label="보기">
+    <a href="#overview" data-view="3d">3D 실습</a><a href="#learn" data-view="learn">A–Z 학습</a><a href="#papers" data-view="papers">논문</a>
+  </nav>
+  <button class="lang-btn" type="button" data-lang>EN</button>
+  <nav class="tabs" aria-label="단계"></nav>
+</header>
+<main class="stage">
+  <section class="view">
+    <div id="three"></div>
+    <div id="markers"></div>
+    <div id="ring"></div>
+    <div id="toast"></div>
+    <div class="toolbar">
+      <div class="seg mode"><button data-mode="learn">부품 알아보기</button><button data-mode="sim">직접 해보기</button></div>
+      <button class="btn small" data-reset-view>시점 처음으로</button>
+      <button class="btn small" data-quality title="느리면 낮추세요">화질: 높음</button>
+      <button class="btn small" data-alog title="사라진 알림을 다시 봅니다">지난 알림 0</button>
+    </div>
+    <div class="alog" hidden></div>
+    <div class="loading">3D 모델을 불러오는 중…</div>
+  </section>
+  <aside class="panel"><div id="panel"></div></aside>
+</main>
+<section class="below">
+  <div id="chips"></div>
+  <div id="trouble"></div>
+</section>
+<section class="doc" id="doc" hidden></section>
+<footer class="site-foot">Bio-Rad와 관계없는 개인 학습 자료입니다. Bio-Rad, ddPCR, QX200, QX Manager 같은 제품 이름은 Bio-Rad Laboratories, Inc.의 상표이고, 장비를 가리키려고 이름만 씁니다.</footer>
+<div id="qs" class="qs"></div>
+<script>window.__GLB__="/*__GLB__*/";</script>
+<script>window.__HDR__="/*__HDR__*/";</script>
+<script>/*__JS__*/</script>
+</body>
+</html>

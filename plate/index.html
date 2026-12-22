@@ -1,0 +1,1734 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ddPCR plate 양식</title>
+<meta name="claude:search" content="ddPCR 96-well plate 배치를 칸마다 적어 두고 A4로 인쇄하는 양식 도구입니다. 드래그로 여러 칸을 골라 시료 이름과 번호를 채우고, 마스터믹스 양을 계산하고, QX Manager에서 불러올 CSV를 만듭니다. 흰 바탕에 초록 강조색을 쓴 스프레드시트 같은 plate 편집기입니다.">
+<style>
+:root {
+  --font: "Pretendard", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --ink: #1d2125; --muted: #5d656d; --line: #c6ccd2; --line2: #e2e5e8; --bg: #f3f4f5;
+  --accent: #1f7a4d; --accent2: #e8f3ec; --sel: #2f6fde; --red: #b3261e;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 14px/1.45 var(--font); color: var(--ink); background: var(--bg); word-break: keep-all; text-wrap: pretty; }
+.hint, .chk span, details.help li { text-wrap: balance; }
+button, .btn, input, select, textarea { font: inherit; color: inherit; }
+button, .btn { font-size: 13px; padding: 6px 11px; border: 1px solid var(--line); background: #fff; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+button:hover, .btn:hover { background: #eef0f2; }
+button:disabled { opacity: .4; cursor: default; background: #fff; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary:hover { background: #196640; }
+button.danger { color: var(--red); }
+button.wide { width: 100%; }
+input[type=text], input:not([type]), input[type=number], input[type=date], select, textarea { border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; background: #fff; min-width: 0; }
+input[type=number] { width: 72px; }
+textarea { width: 100%; resize: vertical; }
+.hint { color: var(--muted); font-size: 12px; font-weight: 400; }
+
+/* 머리 */
+header.top { position: sticky; top: 0; z-index: 30; background: #fff; border-bottom: 1px solid var(--line2); display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 16px; }
+.brand { font-weight: 800; color: var(--accent); letter-spacing: -.2px; }
+#title { font-size: 18px; font-weight: 700; border-color: transparent; padding: 3px 8px; width: 240px; }
+#title:hover, #title:focus { border-color: var(--line); }
+#date { font-size: 13px; }
+#saved { font-size: 12px; color: var(--muted); }
+#saved.bad { color: var(--red); font-weight: 600; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+#warn { background: #fff4e5; border-bottom: 1px solid #f0c890; padding: 8px 16px; font-size: 13px; }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; padding: 16px; align-items: start; max-width: 1700px; margin: 0 auto; }
+@media (max-width: 1300px) { main { grid-template-columns: minmax(0, 1fr) 280px; } table.pl td.w { width: 54px; } }
+#pToggle { display: none; }
+@media (max-width: 1019px) {
+  main { grid-template-columns: minmax(0, 1fr); padding-bottom: 46vh; }
+  #panel { position: fixed !important; left: 0; right: 0; bottom: 0; top: auto !important; max-height: 44vh !important; margin: 0; border-radius: 14px 14px 0 0; z-index: 25; box-shadow: 0 -6px 24px rgba(0, 0, 0, .12); }
+  #panel.min { max-height: 52px !important; overflow: hidden; }
+  body.pmin main { padding-bottom: 64px; }
+  #pToggle { display: inline-block; position: absolute; right: 12px; top: 10px; }
+}
+.card { background: #fff; border: 1px solid var(--line2); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* plate 카드 */
+.plate.active { border-color: #9db8e6; box-shadow: 0 0 0 3px rgba(47, 111, 222, .08); }
+.ph { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+.pname { font-weight: 700; font-size: 16px; width: 150px; border-color: transparent !important; }
+.pname:hover, .pname:focus { border-color: var(--line) !important; }
+.stats { font-size: 12px; color: var(--muted); }
+.ph .sp { flex: 1; }
+.pb { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.gridwrap { overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
+.mixwrap { min-width: 200px; flex: 1; }
+
+table.pl { border-collapse: collapse; table-layout: fixed; user-select: none; -webkit-user-select: none; }
+@media (pointer: fine) { table.pl { touch-action: none; } }
+table.pl th { background: #f2f3f5; color: var(--muted); font-weight: 600; font-size: 12px; border: 1px solid var(--line); cursor: pointer; padding: 0; }
+table.pl th:hover { background: #e6e9ed; }
+table.pl thead th { height: 22px; }
+table.pl th.rh, table.pl th.corner { width: 24px; }
+table.pl td.w { width: 62px; height: 34px; border: 1px solid var(--line); text-align: center; vertical-align: middle; font-size: 12px; position: relative; cursor: cell; padding: 0 2px; overflow: hidden; white-space: nowrap; }
+td.w .nm { display: block; overflow: hidden; text-overflow: ellipsis; }
+td.w.l1 { font-size: 11px; } td.w.l2 { font-size: 10px; letter-spacing: -.2px; }
+td.w.l3, td.w.l4 { font-size: 9px; letter-spacing: -.3px; } td.w.l4 { font-size: 8.5px; }
+td.w.l3 .nm, td.w.l4 .nm { white-space: normal; line-height: 1.05; word-break: keep-all; overflow-wrap: anywhere; max-height: 30px; }
+td.w.sel { box-shadow: inset 0 0 0 999px rgba(47, 111, 222, .17); }
+td.w.cur { outline: 2px solid var(--sel); outline-offset: -2px; }
+td.w .tt { position: absolute; top: 0; left: 2px; font-size: 9px; font-style: normal; color: #7a5800; font-weight: 700; }
+td.w.done .nm { opacity: .4; }
+td.w.done::after { content: '✓'; position: absolute; right: 2px; bottom: -1px; font-size: 14px; color: var(--accent); font-weight: 800; }
+body.checkmode table.pl td.w { cursor: pointer; }
+body.checkmode td.w.sel { box-shadow: none; } body.checkmode td.w.cur { outline: none; }
+body.checkmode .plate.active { border-color: #8ccaa5; box-shadow: 0 0 0 3px rgba(31, 122, 77, .1); }
+#gi { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; padding: 0 3px; font-size: 12px; text-align: center; opacity: 0; background: transparent; caret-color: transparent; outline: none; }
+#gi.editing { opacity: 1; background: #fff; caret-color: auto; outline: 2px solid var(--sel); outline-offset: -2px; z-index: 2; text-align: left; }
+
+/* 마스터믹스 */
+.mixtables { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+.batched { font-size: 13px; }
+.batched .bh { margin-bottom: 4px; }
+.brow { display: flex; gap: 4px; align-items: center; margin-bottom: 4px; }
+.brow input { width: 58px; }
+.bnote { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.bnote b.bad { color: var(--red); }
+.empty-mix { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
+
+details.qx { margin-top: 12px; border-top: 1px dashed var(--line2); padding-top: 8px; }
+details.qx summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+.qgrid { display: grid; gap: 8px; margin-top: 8px; font-size: 13px; }
+.qgrid label { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.tg { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.tg b { width: 30px; }
+.tg input { width: 150px; }
+
+/* 반응 조성 · 메모 */
+.ch2 { display: flex; gap: 8px; align-items: baseline; margin-bottom: 8px; }
+.rgrid { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 10px; font-size: 13px; }
+.rgrid label { display: flex; gap: 6px; align-items: center; }
+table.rt { border-collapse: collapse; font-size: 13px; margin-bottom: 8px; }
+table.rt th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 2px 6px; }
+table.rt td { padding: 2px 6px; }
+table.rt td input[data-rr$=".name"] { width: 190px; }
+.mini { font-size: 12px; color: var(--muted); display: inline-flex; gap: 3px; align-items: center; margin-left: 6px; }
+.auto { display: inline-block; min-width: 72px; padding: 5px 7px; background: #f2f3f5; border-radius: 6px; }
+.calc { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.calc b.bad { color: var(--red); }
+.ppwarn { background: #fff4e5; border: 1px solid #f0c890; border-radius: 8px; padding: 8px 10px; font-size: 13px; margin-bottom: 10px; }
+.ppwarn:empty { display: none; }
+.ppwarn .row { margin: 6px 0 4px; }
+.mixwarn button { font-size: 12px; padding: 2px 8px; margin-left: 4px; color: var(--ink); font-weight: 600; }
+.addplate { width: 100%; padding: 12px; border-style: dashed; font-size: 14px; margin-bottom: 16px; }
+
+/* 오른쪽 패널 */
+#panel { position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow: auto; }
+.pnl-h { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+#selInfo { font-size: 12px; color: var(--muted); }
+#selEdit.off { opacity: .45; pointer-events: none; }
+.f { display: block; margin-bottom: 10px; font-size: 13px; }
+.f > span:first-child { display: block; margin-bottom: 3px; }
+.f .row input { flex: 1; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button { padding: 5px 8px; }
+.seg button.on { background: #e4ecfb; border-color: #9db8e6; font-weight: 600; }
+.sw { display: flex; flex-wrap: wrap; gap: 4px; }
+.sw button { width: 24px; height: 24px; padding: 0; border-radius: 50%; }
+.sw button.on { outline: 2px solid var(--sel); outline-offset: 1px; }
+.sw button[data-c=""] { font-size: 11px; width: auto; border-radius: 14px; padding: 0 8px; }
+details.f summary { cursor: pointer; }
+details.f input { width: 100%; margin-top: 4px; }
+hr { border: 0; border-top: 1px solid var(--line2); margin: 14px 0; }
+.series { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; font-size: 13px; }
+.series label { display: flex; flex-direction: column; gap: 2px; }
+.series label input, .series label select { width: 100%; }
+.series .w2 { grid-column: 1 / -1; }
+.prev { grid-column: 1 / -1; font-size: 12px; color: var(--muted); background: #f6f7f8; border-radius: 6px; padding: 6px 8px; min-height: 30px; word-break: break-all; }
+.chk { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; margin-bottom: 6px; }
+.chk input { margin-top: 3px; }
+.coarse { display: none; }
+@media (pointer: coarse) { .coarse { display: flex; } }
+details.help { margin-top: 12px; font-size: 12.5px; }
+details.help summary { cursor: pointer; font-weight: 600; }
+details.help ul { padding-left: 18px; margin: 6px 0 0; }
+details.help li { margin-bottom: 4px; }
+kbd { font: 11px/1 var(--font); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 4px; background: #fafafa; }
+
+dialog { border: 1px solid var(--line2); border-radius: 12px; padding: 18px; width: min(560px, 92vw); }
+dialog::backdrop { background: rgba(0, 0, 0, .25); }
+.libl { list-style: none; margin: 10px 0; padding: 0; max-height: 60vh; overflow: auto; }
+.libl li { display: flex; gap: 8px; align-items: center; padding: 8px 6px; border-bottom: 1px solid var(--line2); }
+.libl li.cur { background: var(--accent2); border-radius: 6px; }
+.libl .nm { flex: 1; min-width: 0; }
+.libl .nm b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.libl .nm span { font-size: 12px; color: var(--muted); }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: #23282d; color: #fff; padding: 9px 16px; border-radius: 8px; font-size: 13px; opacity: 0; transition: .2s; pointer-events: none; z-index: 50; max-width: 90vw; }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+footer.src { font-size: 12px; color: var(--muted); padding: 0 16px 24px; max-width: 1700px; margin: 0 auto; }
+#askDlg p { margin: 0 0 14px; white-space: pre-line; }
+#askDlg textarea { height: 38vh; font: 12px/1.4 Consolas, monospace; margin-bottom: 10px; }
+#askDlg .row { justify-content: flex-end; }
+
+/* 인쇄 */
+#print { display: none; }
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  html, body { background: #fff; }
+  body > *:not(#print) { display: none !important; }
+  #print { display: block; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+<style id="printcss">
+/* 마스터믹스 표와 인쇄 모양: 화면에도 쓰고, 아티팩트에서 저장하는 인쇄 파일에도 그대로 넣는다 */
+.mixbox .tube { font-size: 11px; color: var(--muted); text-align: right; margin-top: 2px; }
+.mixwarn { color: var(--red); font-weight: 700; font-size: 12px; margin-bottom: 4px; }
+table.mix thead th.cap { font-weight: 700; min-width: 64px; white-space: nowrap; }
+table.mix thead th.cap small { display: block; font-weight: 400; color: var(--muted); }
+table.mix thead th:first-child { border-top-color: transparent; border-left-color: transparent; }
+table.mix tr.tubes th, table.mix tr.tubes td { font-size: 11px; color: var(--muted); }
+table.mix { border-collapse: collapse; font-size: 12px; }
+table.mix caption { font-weight: 700; border: 1px solid #333; border-bottom: 0; padding: 3px 6px; text-align: center; white-space: nowrap; }
+table.mix caption small { font-weight: 400; color: var(--muted); margin-left: 4px; }
+table.mix th, table.mix td { border: 1px solid #333; padding: 3px 8px; }
+table.mix th { font-weight: 500; text-align: center; min-width: 110px; }
+table.mix td { text-align: center; min-width: 56px; }
+table.mix tr.hl th, table.mix tr.hl td { background: #c9dcf2; }
+table.mix tr.s1 th, table.mix tr.s1 td { border-top: 2px solid #333; }
+table.mix tr.load td { font-weight: 700; }
+#print { color: #000; font-family: var(--font); }
+.pp { break-after: page; page-break-after: always; }
+.pp:last-child { break-after: auto; page-break-after: auto; }
+.pt { font-size: 16pt; font-weight: 800; color: #b0204a; margin: 0 0 3mm; }
+.pt span { font-size: 9.5pt; color: #555; font-weight: 500; margin-left: 4mm; }
+.ppl { margin-bottom: 5mm; break-inside: avoid; page-break-inside: avoid; }
+.ppl-h { display: flex; gap: 4mm; align-items: baseline; margin-bottom: 1mm; }
+.ppl-h b { font-size: 11pt; }
+.ppl-h span { font-size: 7.5pt; color: #333; }
+.ppl-b { display: flex; gap: 6mm; align-items: flex-start; }
+table.pr { border-collapse: collapse; table-layout: fixed; }
+table.pr th { font-size: 8pt; font-weight: 600; border: .3mm solid #333; background: #fff; padding: 0; }
+table.pr thead th { height: 5mm; }
+table.pr th.rh, table.pr th.corner { width: 6mm; }
+table.pr td { width: 15.5mm; height: 7.8mm; border: .3mm solid #333; text-align: center; vertical-align: middle; font-size: 7pt; padding: 0 .4mm; overflow: hidden; white-space: nowrap; position: relative; }
+table.pr td .tt { position: absolute; top: .3mm; left: .6mm; font-size: 4.8pt; font-style: normal; font-weight: 700; line-height: 1; letter-spacing: 0; }
+table.pr td em.ty { font-style: normal; font-weight: 700; }
+.per1 table.pr td .tt { font-size: 6.5pt; }
+table.pr td.l1 { font-size: 6.3pt; } table.pr td.l2 { font-size: 5.6pt; }
+table.pr td.l3 { font-size: 5.2pt; letter-spacing: -.1pt; }
+table.pr td.l4 { font-size: 5pt; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.05; }
+.per1 table.pr td { width: 17mm; height: 15mm; font-size: 10pt; }
+.per1 table.pr td.l1 { font-size: 8.5pt; } .per1 table.pr td.l2 { font-size: 7.5pt; } .per1 table.pr td.l3 { font-size: 6.2pt; } .per1 table.pr td.l4 { font-size: 6pt; }
+.per1 table.pr thead th { height: 6mm; font-size: 9pt; }
+.per1 .pmix { flex-direction: column; }
+.pmix { display: flex; flex-wrap: wrap; gap: 3mm; align-items: flex-start; }
+#print table.mix { font-size: 7.4pt; }
+#print table.mix caption { border: .3mm solid #333; border-bottom: 0; padding: .8mm 1.5mm; }
+#print table.mix caption small { color: #444; }
+#print table.mix th, #print table.mix td { border: .3mm solid #333; padding: .5mm 1.6mm; min-width: 0; line-height: 1.25; }
+#print table.mix th { width: 34mm; white-space: nowrap; }
+#print table.mix thead th.cap { width: auto; padding: .7mm 1.2mm; }
+#print table.mix thead th.cap small { color: #444; }
+#print .mixwarn { font-size: 8pt; color: #b3261e; margin-bottom: 1mm; }
+#print table.mix tr.tubes th, #print table.mix tr.tubes td { font-size: 6.8pt; color: #444; }
+#print table.mix thead th:first-child { border-top-color: transparent; border-left-color: transparent; }
+#print table.mix td { width: 14mm; }
+#print table.mix tr.s1 th, #print table.mix tr.s1 td { border-top: .6mm solid #333; }
+#print .mixbox .tube { font-size: 6.5pt; color: #444; }
+.pn { margin-top: 2mm; font-size: 9pt; color: #b0204a; white-space: pre-wrap; font-weight: 600; line-height: 1.5; }
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand">ddPCR plate 양식</span>
+  <input id="title" data-sf="title" aria-label="실험 이름" placeholder="실험 이름">
+  <input id="date" type="date" data-sf="date" aria-label="날짜">
+  <span id="saved"></span>
+  <div class="tools">
+    <button data-act="lib">양식 목록</button>
+    <button data-act="new">새 양식</button>
+    <button data-act="copydoc" title="지금 양식을 그대로 복사해 새 양식으로 엽니다">복제해서 새로</button>
+    <button data-act="undo" title="Ctrl+Z">되돌리기</button>
+    <button data-act="redo" title="Ctrl+Y">다시</button>
+    <button data-act="export" title="다른 컴퓨터로 옮기거나 보관할 때">파일로 저장</button>
+    <label class="btn">파일 열기<input id="fileIn" type="file" accept=".json,application/json" hidden></label>
+    <button data-act="print" class="primary">인쇄</button>
+    <button data-act="lang" id="langBtn" type="button"></button>
+  </div>
+</header>
+<div id="warn" hidden></div>
+
+<main>
+  <div id="left">
+    <div id="plates"></div>
+    <button class="addplate" data-act="addplate">+ plate 추가</button>
+    <div id="recipeWrap"></div>
+    <section class="card">
+      <div class="ch2"><b>메모</b><span class="hint">인쇄하면 마지막 plate 아래에 나옵니다</span></div>
+      <textarea id="notes" data-sf="notes" rows="4" placeholder="예: 각 well에 마스터믹스 몇 µL 분주, 시료 희석 배수, PTC 정보"></textarea>
+      <div class="row" style="margin-top:10px">
+        <span class="hint">인쇄</span>
+        <select id="perPage" data-pf2="perPage">
+          <option value="2">한 장에 plate 2개</option>
+          <option value="1">한 장에 plate 1개 (크게)</option>
+        </select>
+        <label class="mini"><input type="checkbox" id="showQx" data-pf2="showQx"> plate 이름 옆에 QX 설정 표시</label>
+      </div>
+    </section>
+  </div>
+
+  <aside id="panel" class="card">
+    <button id="pToggle" type="button">접기</button>
+    <div class="pnl-h"><b>선택한 well</b><span id="selInfo"></span></div>
+    <div id="selEdit">
+      <div class="f">
+        <span>이름 <span class="hint">QX의 Sample description 1</span></span>
+        <div class="row"><input id="fName" autocomplete="off"><button id="fNameApply">적용</button></div>
+      </div>
+      <div class="f">
+        <span>종류 <span class="hint">QX의 Sample Type</span></span>
+        <div class="seg" id="fType">
+          <button data-t="Unknown">시료</button><button data-t="NTC">NTC</button><button data-t="Pos Ctrl">Pos Ctrl</button><button data-t="Neg Ctrl">Neg Ctrl</button>
+        </div>
+      </div>
+      <div class="f">
+        <span>칸 색</span>
+        <div class="sw" id="fColor"></div>
+      </div>
+      <details class="f" id="fMore">
+        <summary>Sample description 2–4</summary>
+        <input id="fD2" placeholder="Sample description 2" autocomplete="off">
+        <input id="fD3" placeholder="Sample description 3" autocomplete="off">
+        <input id="fD4" placeholder="Sample description 4" autocomplete="off">
+      </details>
+      <button id="fClear" class="danger wide">선택한 well 비우기</button>
+    </div>
+    <hr>
+    <div class="pnl-h"><b>번호 붙여 채우기</b><span class="hint">고른 칸에 차례로 이름을 붙입니다</span></div>
+    <div class="series">
+      <label>앞 글자<input id="sPre" autocomplete="off"></label>
+      <label>시작 번호<input id="sStart" type="number" step="1"></label>
+      <label>자릿수<select id="sPad"><option value="1">1, 2 … 10</option><option value="2">01, 02 …</option><option value="3">001, 002 …</option></select></label>
+      <label>뒤 글자<input id="sSuf" autocomplete="off"></label>
+      <label class="w2">번호마다 붙일 꼬리 <span class="hint">쉼표로 나눔, 예: -W0, -W8</span><input id="sVar" autocomplete="off"></label>
+      <label>같은 이름 반복<input id="sRep" type="number" min="1" step="1"></label>
+      <label>채우는 순서<select id="sOrder"><option value="col">세로 (A→H)</option><option value="row">가로 (1→12)</option></select></label>
+      <div class="prev" id="sPrev"></div>
+      <button id="sApply" class="primary wide w2">선택한 칸에 채우기</button>
+    </div>
+    <hr>
+    <div class="pnl-h"><b>실험하면서</b></div>
+    <label class="chk"><input type="checkbox" id="mCheck"><span>체크 모드 <span class="hint">well이나 행·열 제목을 누르면 ✓ 표시. 인쇄에는 안 나옵니다</span></span></label>
+    <button id="mClearDone">이 plate 체크 지우기</button>
+    <label class="chk coarse" style="margin-top:8px"><input type="checkbox" id="mRange"><span>누르면 범위 넓히기 <span class="hint">터치 화면에서 여러 칸 고를 때</span></span></label>
+    <details class="help">
+      <summary>사용법</summary>
+      <ul>
+        <li data-l10n>드래그해서 여러 칸을 고릅니다. <kbd>Shift</kbd>+클릭은 범위 선택, <kbd>Ctrl</kbd>+클릭은 한 칸씩 추가입니다.</li>
+        <li data-l10n>행 제목(A–H)이나 열 제목(1–12)을 누르면 그 행이나 열 전체를 고릅니다.</li>
+        <li data-l10n>칸을 고르고 바로 입력합니다. <kbd>Enter</kbd>는 아래 칸, <kbd>Tab</kbd>은 오른쪽 칸으로 갑니다.</li>
+        <li data-l10n>여러 칸을 고른 채 입력하면 <kbd>Enter</kbd>를 눌러도 고른 칸 안에서만 움직입니다. <kbd>Ctrl</kbd>+<kbd>Enter</kbd>는 고른 칸 모두에 같은 이름을 넣습니다.</li>
+        <li data-l10n>엑셀에서 복사해 <kbd>Ctrl</kbd>+<kbd>V</kbd>로 붙여 넣습니다. 한 열짜리 목록은 A1, B1 … H1, A2 순서로 채웁니다.</li>
+        <li data-l10n>두 번 누르거나 <kbd>F2</kbd>를 누르면 이름을 고칩니다. <kbd>Delete</kbd>는 이름 지우기, <kbd>Ctrl</kbd>+<kbd>Z</kbd>는 되돌리기입니다.</li>
+        <li id="saveHelp">양식은 이 브라우저에 자동 저장됩니다. 다른 컴퓨터로 옮길 때는 ‘파일로 저장’과 ‘파일 열기’를 씁니다.</li>
+      </ul>
+    </details>
+  </aside>
+</main>
+<footer class="src" data-l10n>QX Manager CSV는 Bio-Rad <i>QX200 Droplet Reader and QX Manager Software Standard Edition User Guide</i> (10000107223 Ver L) 85–86쪽의 CSV 형식을 따릅니다. 실제 장비 PC에서 불러오기는 아직 확인하지 않았습니다. Bio-Rad와 관계없는 개인 학습 자료이며, Bio-Rad, QX200, QX Manager 같은 제품 이름은 Bio-Rad Laboratories, Inc.의 상표입니다.</footer>
+
+<div id="print"></div>
+<dialog id="libDlg"></dialog>
+<dialog id="askDlg"></dialog>
+<div id="toast"></div>
+
+<script>
+'use strict';
+// ---------------- 화면 언어: 한국어 원문을 L('…')·Lf('…{0}…', 값)로 감싸고, 영어 화면에서만 아래 EN 사전으로 바꾼다
+// 고르는 순서: 주소 ?lang=en|ko → 저장한 선택(3D 설명서와 같은 키) → 브라우저 언어가 한국어가 아니면 영어
+// 사용자가 적은 양식 내용과 QX Manager CSV(열 이름·값)는 언어와 상관없이 그대로 둔다
+const LANG_KEY = 'ddpcr-lang';
+let LANG = (() => {
+  try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'en' || q === 'ko') return q; } catch (e) { /* 주소를 못 읽는 보기 */ }
+  try { const s = localStorage.getItem(LANG_KEY); if (s === 'en' || s === 'ko') return s; } catch (e) { /* 저장 못 하는 보기 */ }
+  return /^ko\b/i.test(navigator.language || 'ko') ? 'ko' : 'en';
+})();
+const s_ = n => (+n === 1 ? '' : 's');
+const SAVE_HELP_LOCAL = '양식은 이 브라우저에 자동 저장됩니다. 다른 컴퓨터로 옮길 때는 ‘파일로 저장’과 ‘파일 열기’를 씁니다.';
+const SAVE_HELP_CLOUD = '양식은 Claude 계정에 자동 저장되어, 다른 기기에서 이 페이지를 열어도 이어서 고칠 수 있습니다. 파일로 옮길 때는 ‘파일로 저장’과 ‘파일 열기’를 씁니다.';
+const PRINT_TITLE_DL = '인쇄 모양을 파일로 저장합니다. 저장한 파일을 열면 인쇄 창이 뜹니다';
+const EN = {
+  // 머리·단추
+  'ddPCR plate 양식': 'ddPCR plate layout',
+  '실험 이름': 'Experiment name',
+  '날짜': 'Date',
+  '양식 목록': 'Layouts',
+  '새 양식': 'New layout',
+  '지금 양식을 그대로 복사해 새 양식으로 엽니다': 'Copies this layout and opens the copy as a new layout',
+  '복제해서 새로': 'Duplicate as new',
+  '되돌리기': 'Undo',
+  '다시': 'Redo',
+  '다른 컴퓨터로 옮기거나 보관할 때': 'To move to another computer or keep a backup',
+  '파일로 저장': 'Save to file',
+  '파일 열기': 'Open file',
+  '인쇄': 'Print',
+  '+ plate 추가': '+ Add plate',
+  '메모': 'Notes',
+  '인쇄하면 마지막 plate 아래에 나옵니다': 'Printed below the last plate',
+  '예: 각 well에 마스터믹스 몇 µL 분주, 시료 희석 배수, PTC 정보': 'e.g. µL of master mix per well, sample dilution factor, PTC details',
+  '한 장에 plate 2개': '2 plates per page',
+  '한 장에 plate 1개 (크게)': '1 plate per page (large)',
+  'plate 이름 옆에 QX 설정 표시': 'Show QX settings next to the plate name',
+  // 오른쪽 패널
+  '접기': 'Hide',
+  '펴기': 'Show',
+  '선택한 well': 'Selected wells',
+  '이름': 'Name',
+  'QX의 Sample description 1': 'Sample description 1 in QX',
+  '적용': 'Apply',
+  '종류': 'Type',
+  'QX의 Sample Type': 'Sample Type in QX',
+  '시료': 'Sample',
+  '칸 색': 'Well color',
+  '자동': 'Auto', '흰색': 'White', '노랑': 'Yellow', '주황': 'Orange', '파랑': 'Blue', '초록': 'Green', '분홍': 'Pink', '회색': 'Gray',
+  '선택한 well 비우기': 'Clear selected wells',
+  '번호 붙여 채우기': 'Fill with numbers',
+  '고른 칸에 차례로 이름을 붙입니다': 'Names the selected wells in order',
+  '앞 글자': 'Prefix',
+  '시작 번호': 'Start number',
+  '자릿수': 'Digits',
+  '뒤 글자': 'Suffix',
+  '번호마다 붙일 꼬리': 'Tails for each number',
+  '쉼표로 나눔, 예: -W0, -W8': 'comma-separated, e.g. -W0, -W8',
+  '같은 이름 반복': 'Repeat each name',
+  '채우는 순서': 'Fill order',
+  '세로 (A→H)': 'Down (A→H)',
+  '가로 (1→12)': 'Across (1→12)',
+  '선택한 칸에 채우기': 'Fill selected wells',
+  '실험하면서': 'At the bench',
+  '체크 모드': 'Check mode',
+  'well이나 행·열 제목을 누르면 ✓ 표시. 인쇄에는 안 나옵니다': 'Click a well or a row/column header to mark it ✓. Not printed',
+  '이 plate 체크 지우기': 'Clear checks on this plate',
+  '누르면 범위 넓히기': 'Tap to extend range',
+  '터치 화면에서 여러 칸 고를 때': 'For selecting several wells on a touch screen',
+  '사용법': 'How to use',
+  '드래그해서 여러 칸을 고릅니다. <kbd>Shift</kbd>+클릭은 범위 선택, <kbd>Ctrl</kbd>+클릭은 한 칸씩 추가입니다.': 'Drag to select several wells. <kbd>Shift</kbd>+click selects a range; <kbd>Ctrl</kbd>+click adds one well at a time.',
+  '행 제목(A–H)이나 열 제목(1–12)을 누르면 그 행이나 열 전체를 고릅니다.': 'Click a row header (A–H) or column header (1–12) to select the whole row or column.',
+  '칸을 고르고 바로 입력합니다. <kbd>Enter</kbd>는 아래 칸, <kbd>Tab</kbd>은 오른쪽 칸으로 갑니다.': 'Select a well and just type. <kbd>Enter</kbd> moves down; <kbd>Tab</kbd> moves right.',
+  '여러 칸을 고른 채 입력하면 <kbd>Enter</kbd>를 눌러도 고른 칸 안에서만 움직입니다. <kbd>Ctrl</kbd>+<kbd>Enter</kbd>는 고른 칸 모두에 같은 이름을 넣습니다.': 'When you type with several wells selected, <kbd>Enter</kbd> moves only within the selection. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> puts the same name in every selected well.',
+  '엑셀에서 복사해 <kbd>Ctrl</kbd>+<kbd>V</kbd>로 붙여 넣습니다. 한 열짜리 목록은 A1, B1 … H1, A2 순서로 채웁니다.': 'Copy from Excel and paste with <kbd>Ctrl</kbd>+<kbd>V</kbd>. A single-column list fills in the order A1, B1 … H1, A2.',
+  '두 번 누르거나 <kbd>F2</kbd>를 누르면 이름을 고칩니다. <kbd>Delete</kbd>는 이름 지우기, <kbd>Ctrl</kbd>+<kbd>Z</kbd>는 되돌리기입니다.': 'Double-click or press <kbd>F2</kbd> to edit a name. <kbd>Delete</kbd> clears the name; <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.',
+  [SAVE_HELP_LOCAL]: 'Layouts are saved automatically in this browser. To move them to another computer, use ‘Save to file’ and ‘Open file’.',
+  [SAVE_HELP_CLOUD]: 'Layouts are saved automatically to your Claude account, so you can keep editing when you open this page on another device. To move them as files, use ‘Save to file’ and ‘Open file’.',
+  'QX Manager CSV는 Bio-Rad <i>QX200 Droplet Reader and QX Manager Software Standard Edition User Guide</i> (10000107223 Ver L) 85–86쪽의 CSV 형식을 따릅니다. 실제 장비 PC에서 불러오기는 아직 확인하지 않았습니다. Bio-Rad와 관계없는 개인 학습 자료이며, Bio-Rad, QX200, QX Manager 같은 제품 이름은 Bio-Rad Laboratories, Inc.의 상표입니다.': 'The QX Manager CSV follows the CSV format on pp. 85–86 of the Bio-Rad <i>QX200 Droplet Reader and QX Manager Software Standard Edition User Guide</i> (10000107223 Ver L). Importing it on the actual instrument PC has not been checked yet. This is an independent learning resource, not affiliated with or endorsed by Bio-Rad. Bio-Rad, QX200, QX Manager and other product names are trademarks of Bio-Rad Laboratories, Inc.',
+  '칸을 누르거나 드래그해서 고르세요': 'Click or drag to select wells',
+  '{0} · {1} · {2}칸': (a, b, n) => `${a} · ${b} · ${n} well${s_(n)}`,
+  '여러 칸': 'Several wells',
+  '(여러 값) 쓰면 모두 바뀜': '(mixed) typing replaces all',
+  '고른 칸 모두 같은 이름': 'Same name for all selected',
+  '(여러 값) ': '(mixed) ',
+  '{0}칸: {1}': (n, t) => `${n} well${s_(n)}: ${t}`,
+  '예: {0} …': 'e.g. {0} …',
+  '먼저 채울 칸을 고르세요': 'Select the wells to fill first',
+  '{0}칸 채움: {1} … {2}': (n, a, b) => `Filled ${n} well${s_(n)}: ${a} … ${b}`,
+  '체크한 well이 없습니다': 'No checked wells',
+  // plate 카드
+  'well {0}개': n => `${n} well${s_(n)}`,
+  '전체 선택': 'Select all',
+  '칸 이름 입력': 'Well name',
+  'plate 이름': 'Plate name',
+  'QX Manager에서 불러올 plate template': 'Plate template to load in QX Manager',
+  '복제': 'Duplicate',
+  '위로': 'Move up',
+  '아래로': 'Move down',
+  '삭제': 'Delete',
+  'QX Manager 설정': 'QX Manager settings',
+  'Ch{0} 색': 'Ch{0} dye',
+  'Target 이름': 'Target name',
+  'Assay type은 Single Target per Channel로 씁니다. 다른 Experiment와 Assay type은 QX Manager에서 정합니다. 색을 None으로 두면 그 채널은 CSV에 넣지 않습니다. ‘QX&nbsp;CSV’ 파일은 QX Manager의 Add Plate → Configure Plate → Plate Information에서 Browse로 불러옵니다. 장비 PC에서 불러오기는 아직 확인하지 않았습니다.': 'Assay type is set to Single Target per Channel. Set other Experiment and Assay types in QX Manager. A channel set to None is left out of the CSV. Load the ‘QX&nbsp;CSV’ file in QX Manager under Add Plate → Configure Plate → Plate Information, using Browse. Importing on the instrument PC has not been checked yet.',
+  // 마스터믹스 표
+  '조성 확인 필요: ‘나머지’ 성분이 음수입니다': 'Check the mix: the ‘Rest’ component is negative',
+  '{0}× · {1}개 제작<small>{2} well분</small>': (m, k, n) => `${m}× · ${k} tube${s_(k)}<small>for ${n} well${s_(n)}</small>`,
+  '한 통': 'Per tube',
+  '한 통 {0} µL': 'Per tube {0} µL',
+  '1 well 마스터믹스': 'Master mix per well',
+  '1 well DNA': 'DNA per well',
+  '1 well DNA (NTC는 같은 양의 물)': 'DNA per well (water for NTC)',
+  '1 well 준비량 (여분 포함)': 'Made per well (with extra)',
+  '카트리지에 넣는 양': 'Load into cartridge',
+  'well을 채우면 마스터믹스 양이 나옵니다.': 'Fill wells to see the master mix amounts.',
+  '{0} well 모자람': n => `${n} well${s_(n)} short`,
+  '(여분 {0} well)': n => `(${n} extra)`,
+  '채운 well {0}개 · 만드는 양 {1} well분': (N, c) => `${N} filled well${s_(N)} · making enough for ${c}`,
+  '마스터믹스 통': 'Master mix tubes',
+  '채운 well 수에 맞춤': 'Matches filled wells',
+  '직접 정함': 'Set manually',
+  '{0} well분 ×{1} 개': '{0} wells ×{1} tubes',
+  'well 수': 'Wells',
+  '통 수': 'Tubes',
+  '이 줄 지우기': 'Delete this row',
+  '둘로 나누기': 'Split in two',
+  '직접 정하기': 'Set manually',
+  '+ 줄 추가': '+ Add row',
+  '자동으로': 'Auto',
+  // 반응 조성
+  '반응 조성': 'Reaction mix',
+  'well 1개 기준. 모든 plate에 같이 씁니다': 'Per well. Shared by all plates',
+  '반응 부피': 'Reaction volume',
+  '여분 배수': 'Extra factor',
+  '1.1이면 well마다 10% 더 만듦': '1.1 makes 10% extra per well',
+  '성분 (마스터믹스)': 'Component (master mix)',
+  '파랑 칸': 'Blue row',
+  '나머지': 'Rest',
+  '이 성분 지우기': 'Delete this component',
+  '+ 성분 추가': '+ Add component',
+  '‘나머지’ 성분이 {0} µL로 음수입니다. 다른 성분이나 DNA 양을 줄이세요.': 'The ‘Rest’ component is negative ({0} µL). Reduce another component or the DNA.',
+  '합이 반응 부피 {0} µL와 다릅니다 ({1} µL).': 'The sum ({1} µL) differs from the reaction volume of {0} µL.',
+  '여분 배수는 1 이상이어야 합니다.': 'The extra factor must be 1 or more.',
+  'well 1개: 마스터믹스 {0} µL + DNA {1} µL = {2} µL.': 'Per well: master mix {0} µL + DNA {1} µL = {2} µL.',
+  '여분 배수({0})를 곱해 well마다 마스터믹스 {1} µL + DNA {2} µL = {3} µL를 만들고, 그중 {4} µL를 카트리지에 넣습니다.': 'With the extra factor ({0}), make master mix {1} µL + DNA {2} µL = {3} µL per well, and load {4} µL of it into the cartridge.',
+  'NTC well에는 DNA 대신 같은 부피의 물을 넣습니다.': 'NTC wells get the same volume of water instead of DNA.',
+  '표적 {0}개에 맞추기 ({1})': (n, d) => `Match ${n} target${s_(n)} (${d})`,
+  '표적은 {0}개인데 primer·probe는 {1}벌입니다.': (t, n) => `${t} target${s_(t)} but ${n} primer/probe set${s_(n)}.`,
+  '{0} 표적에 {1} 줄이 없습니다.': (d, k) => `The ${d} target is missing ${k}.`,
+  'EvaGreen 표적에는 Probe 줄이 필요 없습니다.': 'An EvaGreen target needs no Probe row.',
+  '반응 조성과 표적이 맞지 않습니다.': 'The reaction mix does not match the targets.',
+  'plate마다 표적이 다릅니다. 반응 조성은 모든 plate에 같이 쓰므로 한쪽에 맞춥니다.': 'Plates have different targets. The reaction mix is shared by all plates, so match it to one of them.',
+  '맞추면 빠진 줄을 {0} µL씩 더하고, 쓰지 않는 표적의 줄과 EvaGreen 표적의 Probe 줄은 뺍니다. 직접 고친 줄을 뺄 때는 먼저 묻습니다. ‘나머지’ 칸은 다시 계산하고, 이미 적은 양은 바꾸지 않습니다.': 'Matching adds missing rows at {0} µL each and removes rows of unused targets and Probe rows of EvaGreen targets. It asks first before removing rows you edited. The ‘Rest’ row is recalculated; amounts you already entered stay as they are.',
+  '조성 확인 필요: {0}': s => `Check the mix: ${s}`,
+  '맞추면 직접 고친 줄 {0}도 빠집니다. 되돌리기로 살릴 수 있습니다.': list => `Matching also removes rows you edited: ${list}. You can undo it.`,
+  '맞추기': 'Match',
+  '반응 조성을 표적 {0}개에 맞췄습니다': n => `Matched the reaction mix to ${n} target${s_(n)}`,
+  // 알림·대화상자
+  '새 실험': 'New experiment',
+  '양식 형식이 아닙니다': 'Not a layout file',
+  '양식': 'Layout',
+  ' 사본': ' copy',
+  '이름 없음': 'Untitled',
+  '새 양식을 만들었습니다': 'Created a new layout',
+  '복제했습니다. 이 사본을 고치면 원래 양식은 그대로 남습니다': 'Duplicated. Editing this copy leaves the original layout unchanged',
+  '되돌릴 것이 없습니다': 'Nothing to undo',
+  '다시 할 것이 없습니다': 'Nothing to redo',
+  '{0}칸 복사': n => `Copied ${n} well${s_(n)}`,
+  '{0}칸에 붙여 넣음': n => `Pasted into ${n} well${s_(n)}`,
+  ' · plate 밖이라 {0}개는 못 넣음': n => ` · ${n} outside the plate not pasted`,
+  'plate가 하나뿐이라 지울 수 없습니다': "Can't delete the only plate",
+  '{0}을(를) 지울까요? 되돌리기로 살릴 수 있습니다.': 'Delete {0}? You can bring it back with Undo.',
+  '지우기': 'Delete',
+  '취소': 'Cancel',
+  '‘{0}’ 양식을 지울까요?': 'Delete the layout ‘{0}’?',
+  '계정과 이 브라우저에서 지워지고 되돌릴 수 없습니다.': 'It will be deleted from your account and this browser and cannot be undone.',
+  '이 브라우저에서 지워지고 되돌릴 수 없습니다.': 'It will be deleted from this browser and cannot be undone.',
+  'Claude 계정에 저장된 양식입니다. 다른 기기에서 열어도 같은 목록이 보입니다.': 'Layouts saved to your Claude account. Other devices show the same list.',
+  '이 브라우저에 저장된 양식입니다.': 'Layouts saved in this browser.',
+  '자주 쓰는 배치는 양식으로 남겨 두고, 실험하는 날에는 ‘복제’한 사본을 고쳐서 씁니다.': 'Keep layouts you use often, and on the day of the run edit a ‘Duplicate’ of one.',
+  'plate {0}개 · {1} · 고친 때 {2}': (n, d, w) => `${n} plate${s_(n)} · ${d} · edited ${w}`,
+  '열려 있음': 'Current',
+  '열기': 'Open',
+  '닫기': 'Close',
+  'plate 정보가 없습니다': 'No plate data',
+  '‘{0}’을(를) 열었습니다': 'Opened ‘{0}’',
+  '이 파일을 열 수 없습니다: {0}': "Can't open this file: {0}",
+  '저장 창이 이미 떠 있습니다. 잠시 후 다시 눌러 주세요': 'A save window is already open. Try again in a moment',
+  '이 앱에서는 파일을 저장할 수 없습니다. 컴퓨터 브라우저에서 여세요': "Files can't be saved in this app. Open it in a desktop browser",
+  '이 화면에서는 파일을 바로 저장할 수 없습니다.': "Files can't be saved directly from this view.",
+  '아래 내용을 복사해 메모장에 붙여 넣고 ‘{0}’ 이름으로 저장하세요.': 'Copy the text below, paste it into a text editor and save it as ‘{0}’.',
+  '복사': 'Copy',
+  '복사했습니다': 'Copied',
+  'Ctrl+C를 눌러 복사하세요': 'Press Ctrl+C to copy',
+  'A4 가로로 인쇄합니다': 'Prints on A4 landscape',
+  '_인쇄용': '_print',
+  '인쇄 창이 뜨지 않으면 ‘파일로 저장’한 뒤 이 도구를 브라우저에서 직접 열어 인쇄하세요': 'If no print window opens, use ‘Save to file’, then open this tool directly in a browser and print',
+  '저장한 파일을 열면 인쇄 창이 뜹니다': 'Open the saved file to bring up the print window',
+  [PRINT_TITLE_DL]: 'Saves the print layout as a file. Open the saved file to bring up the print window',
+  '채운 well이 없습니다': 'No filled wells',
+  'QX Manager 설정에서 Ch1이나 Ch2 색을 하나 이상 고르세요': 'Choose a dye for Ch1 or Ch2 in QX Manager settings',
+  'Target 이름이 비어 있어 1, 2로 넣었습니다': 'Target names were blank, so 1 and 2 were used',
+  '한글 이름은 QX Manager에서 깨질 수 있습니다': 'Korean or other non-ASCII names may not display correctly in QX Manager',
+  '{0}: well {1}개를 CSV로 저장': (p, n) => `${p}: saved ${n} well${s_(n)} to CSV`,
+  // 저장 상태
+  '저장 중…': 'Saving…',
+  '계정 저장 안 됨': 'Not saved to account',
+  '자동 저장 안 됨': 'Not auto-saved',
+  ' 작업이 끝나면 ‘파일로 저장’으로 보관하세요.': ' When you finish, keep a copy with ‘Save to file’.',
+  ' 이 브라우저에는 저장되고 있습니다.': ' It is still being saved in this browser.',
+  '계정에 저장하지 못해 다시 시도하고 있습니다.': "Couldn't save to your account. Retrying.",
+  '계정에 저장하지 못한 양식이 있습니다.': "Some layouts couldn't be saved to your account.",
+  '계정 저장 공간이 찼습니다. 안 쓰는 양식을 지워 주세요.': 'Account storage is full. Delete layouts you no longer use.',
+  '계정 저장 연결이 끊겼습니다. 페이지를 다시 열면 다시 연결합니다.': 'Lost the connection to account storage. Reopen the page to reconnect.',
+  '계정을 확인하지 못해 저장하지 않고 있습니다. 페이지를 다시 열어 보세요.': "Couldn't confirm your account, so nothing is being saved. Try reopening the page.",
+  '저장 공간이 모자라 자동 저장하지 못했습니다. ‘파일로 저장’으로 먼저 보관하고, 안 쓰는 양식을 지운 뒤 다시 고쳐 보세요.': 'Not enough storage to auto-save. Keep a copy with ‘Save to file’ first, delete layouts you no longer use, then try editing again.',
+  '이 브라우저에는 저장되지 않습니다. 계정에 연결되면 계정에 저장합니다.': 'Not being saved in this browser. It will save to your account once connected.',
+  '이 브라우저에서는 자동 저장이 되지 않습니다. 작업이 끝나면 ‘파일로 저장’으로 보관하세요.': "Auto-save doesn't work in this browser. When you finish, keep a copy with ‘Save to file’.",
+  '계정에서 불러오는 중…': 'Loading from account…',
+  '계정 연결 기다리는 중 · 이 브라우저에 저장됨': 'Waiting for account · saved in this browser',
+  '계정에 저장됨': 'Saved to account',
+  '자동 저장됨': 'Auto-saved',
+  '다른 기기에서 지운 양식이라 새 양식으로 남겼습니다': 'This layout was deleted on another device, so your edits were kept as a new layout',
+  '다른 창에서 고친 내용을 합쳤습니다': 'Merged changes made in another window',
+  '다른 창에서 고친 내용을 불러왔습니다': 'Loaded changes made in another window',
+  '계정에 저장된 내용을 불러왔습니다': "Loaded what's saved in your account",
+  '다른 기기에서 고친 내용을 불러왔습니다': 'Loaded changes made on another device',
+};
+const L10N_MISSING = new Set(); window.__plateMissing = L10N_MISSING;
+function L(s) {
+  if (LANG === 'ko') return s;
+  const e = EN[s]; if (e == null) { L10N_MISSING.add(s); return s; }
+  return typeof e === 'function' ? e() : e;
+}
+function Lf(s, ...a) {
+  if (LANG !== 'ko') { const e = EN[s]; if (typeof e === 'function') return e(...a); if (e != null) s = e; else L10N_MISSING.add(s); }
+  return s.replace(/\{(\d+)\}/g, (_, i) => String(a[+i] ?? ''));
+}
+// 처음부터 HTML에 적힌 글자. JS가 다시 그리는 곳은 빼고, 원문을 기억해 두었다가 언어를 바꿀 때마다 다시 쓴다
+const L10N_SKIP = '#plates, #recipeWrap, #print, #libDlg, #askDlg, #toast, #saved, #warn, #selInfo, #sPrev, #fColor, #saveHelp, #pToggle, #langBtn, script, style';
+const L10N_STATIC = [];
+function collectStatic() {
+  const hangul = /[가-힣]/;
+  for (const el of document.querySelectorAll('[data-l10n]')) L10N_STATIC.push([el, 'html', el.innerHTML.trim()]);
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const n = walk.currentNode, p = n.parentElement;
+    if (!p || !hangul.test(n.nodeValue) || p.closest(L10N_SKIP) || p.closest('[data-l10n]')) continue;
+    L10N_STATIC.push([n, 'text', n.nodeValue]);
+  }
+  for (const el of document.querySelectorAll('[title], [aria-label], [placeholder]')) {
+    if (el.closest(L10N_SKIP)) continue;
+    for (const a of ['title', 'aria-label', 'placeholder']) { const v = el.getAttribute(a); if (v && hangul.test(v)) L10N_STATIC.push([el, a, v]); }
+  }
+}
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  for (const [n, kind, orig] of L10N_STATIC) {
+    if (kind === 'text') { const v = orig.trim(); n.nodeValue = orig.replace(v, () => L(v)); }
+    else if (kind === 'html') n.innerHTML = L(orig);
+    else n.setAttribute(kind, L(orig));
+  }
+}
+
+// ---------------- 기본 값
+const ROWS = 'ABCDEFGH'.split('');
+const NC = 12;
+const WID = (r, c) => ROWS[r] + (c + 1);
+const parseWid = id => ({ r: ROWS.indexOf(id[0]), c: +id.slice(1) - 1 });
+const qxWell = id => id[0] + id.slice(1).padStart(2, '0');
+const ALL = []; for (let c = 0; c < NC; c++) for (let r = 0; r < 8; r++) ALL.push(WID(r, c)); // 세로(읽는) 순서
+const TYPES = { 'Unknown': '', 'NTC': 'N', 'Pos Ctrl': 'P', 'Neg Ctrl': '−' };
+const COLORS = { w: '#ffffff', y: '#ffe45c', o: '#ffc98a', b: '#c9dcf2', g: '#cdebc6', p: '#f6cfdc', s: '#dcdfe3' };
+const COLOR_NAMES = { '': '자동', w: '흰색', y: '노랑', o: '주황', b: '파랑', g: '초록', p: '분홍', s: '회색' }; // 화면에는 L()로
+const TYPE_COLOR = { 'NTC': 'y', 'Pos Ctrl': 'y', 'Neg Ctrl': 'y' };
+// QX Manager 2.4 Plate Editor 목록 그대로
+const SUPERMIXES = ['ddPCR Supermix for Probes (No dUTP)', 'ddPCR Supermix for Probes', 'ddPCR Multiplex Supermix', 'ddPCR EvaGreen Supermix', 'ddPCR Supermix for Residual DNA Quantification', 'One-Step RT-ddPCR Advanced Kit for Probes'];
+const DYES = [['FAM', 'EvaGreen', 'None'], ['HEX', 'VIC', 'None']];
+const LS_KEY = 'ddpcr-plate-lib-v1';
+
+// ---------------- 도우미
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-5);
+const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
+const fmt = x => Number.isFinite(x) ? String(Math.round(x * 100) / 100) : '–';
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const opts = (list, cur) => list.map(v => Array.isArray(v) ? `<option value="${esc(v[0])}"${v[0] === cur ? ' selected' : ''}>${esc(v[0])} (${v[1]})</option>` : `<option${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join('');
+const lenClass = s => { const n = [...(s || '')].reduce((a, ch) => a + (ch.charCodeAt(0) > 0x2e80 ? 1.7 : 1), 0); return n <= 7 ? '' : n <= 9 ? 'l1' : n <= 12 ? 'l2' : n <= 16 ? 'l3' : 'l4'; };
+
+// ---------------- 데이터
+function newPlate(n) {
+  return { id: uid(), name: 'Plate ' + n, wells: {}, done: {}, batches: null,
+    qx: { supermix: SUPERMIXES[0], exp: 'Direct Quantification', targets: [{ name: '', type: 'Unknown', dye: 'FAM' }, { name: '', type: 'Unknown', dye: 'None' }] } };
+}
+// 반응 조성: supermix 10 µL, 표적마다 Forward·Reverse primer와 Probe 0.5 µL씩, 나머지는 물. DNA는 따로 넣는다
+// primer·probe 줄에는 어느 표적 것인지(tg: 0 = Ch1 표적, 1 = Ch2 표적)와 종류(k: F·R·P)를 적어 둔다
+const PP_UL = 0.5;
+const PP_BASE = { F: 'Forward primer', R: 'Reverse primer', P: 'Probe' };
+const PP_RE = { F: /forward|\bfwd\b|\bf[\s_-]?primer\b|정방향/i, R: /reverse|\brev\b|\br[\s_-]?primer\b|역방향/i, P: /probe|프로브/i };
+function newRecipe() {
+  return { total: 20, dna: 1, factor: 1.1, rows: [
+    { name: 'ddPCR Supermix (2x)', ul: 10, hl: false },
+    { name: 'Forward primer', ul: 0.5, hl: true, tg: 0, k: 'F' },
+    { name: 'Reverse primer', ul: 0.5, hl: true, tg: 0, k: 'R' },
+    { name: 'Probe', ul: 0.5, hl: true, tg: 0, k: 'P' },
+    { name: 'Nuclease-free water', ul: null, auto: true, hl: false }] };
+}
+function newSheet() { return { v: 1, title: L('새 실험'), date: today(), notes: '', recipe: newRecipe(), plates: [newPlate(1)], print: { perPage: 2, showQx: true } }; }
+// 저장된 양식이나 열어 온 파일을 검사해 새 객체로 정리한다 (모르는 값은 버림)
+function migrate(sh) {
+  if (!sh || typeof sh !== 'object' || Array.isArray(sh)) throw new Error(L('양식 형식이 아닙니다'));
+  const str = (v, d = '') => typeof v === 'string' ? v : d, isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  const pr = isObj(sh.print) ? sh.print : {};
+  const out = { v: 1, title: str(sh.title, L('새 실험')), date: str(sh.date), notes: str(sh.notes), recipe: newRecipe(), plates: [],
+    print: { perPage: pr.perPage === 1 ? 1 : 2, showQx: pr.showQx !== false } };
+  const R = sh.recipe;
+  if (isObj(R) && Array.isArray(R.rows)) {
+    let autoSeen = false;
+    out.recipe = { total: num(R.total, 20), dna: num(R.dna, 1), factor: num(R.factor, 1.1),
+      rows: R.rows.filter(isObj).map(x => { const auto = !!x.auto && !autoSeen; if (auto) autoSeen = true;
+        const row = auto ? { name: str(x.name), ul: null, auto: true, hl: !!x.hl } : { name: str(x.name), ul: num(x.ul, 0), hl: !!x.hl };
+        if ((x.tg === 0 || x.tg === 1) && PP_BASE[x.k]) { row.tg = x.tg; row.k = x.k; }
+        return row; }) };
+  }
+  const ids = new Set();
+  for (const p of Array.isArray(sh.plates) ? sh.plates : []) {
+    if (!isObj(p)) continue;
+    const np = newPlate(out.plates.length + 1);
+    if (str(p.id) && !ids.has(p.id)) np.id = p.id; ids.add(np.id);
+    np.name = str(p.name, np.name);
+    if (isObj(p.wells)) for (const [id, w] of Object.entries(p.wells)) {
+      if (!ALL.includes(id) || !isObj(w)) continue;
+      const nw = {};
+      for (const k of ['n', 'd2', 'd3', 'd4']) if (str(w[k])) nw[k] = w[k];
+      if (w.t in TYPES && w.t !== 'Unknown') nw.t = w.t;
+      if (w.c in COLORS) nw.c = w.c;
+      if (Object.keys(nw).length) np.wells[id] = nw;
+    }
+    if (isObj(p.done)) for (const id of Object.keys(p.done)) if (isFilled(np.wells[id])) np.done[id] = 1;
+    if (Array.isArray(p.batches) && p.batches.some(isObj)) np.batches = p.batches.filter(isObj).map(b => ({ n: num(b.n, 0), k: num(b.k, 1) }));
+    if (isObj(p.qx)) {
+      if (SUPERMIXES.includes(p.qx.supermix)) np.qx.supermix = p.qx.supermix;
+      const ts = Array.isArray(p.qx.targets) ? p.qx.targets : [];
+      [0, 1].forEach(i => { const t = ts[i]; if (isObj(t)) np.qx.targets[i] = { name: str(t.name), type: t.type === 'Reference' ? 'Reference' : 'Unknown', dye: DYES[i].includes(t.dye) ? t.dye : 'None' }; });
+    }
+    out.plates.push(np);
+  }
+  if (!out.plates.length) out.plates.push(newPlate(1));
+  return out;
+}
+const isFilled = w => !!w && ((w.n || '').trim() !== '' || (!!w.t && w.t !== 'Unknown'));
+const filledIds = p => ALL.filter(id => isFilled(p.wells[id]));
+function setWell(p, id, patch) {
+  const w = Object.assign({}, p.wells[id] || {}, patch);
+  for (const k of Object.keys(w)) if (w[k] === '' || w[k] == null) delete w[k];
+  if (w.t === 'Unknown') delete w.t;
+  if (Object.keys(w).length) p.wells[id] = w; else delete p.wells[id];
+  if (!isFilled(p.wells[id])) delete p.done[id];
+}
+function wellColor(w) { if (!w) return COLORS.w; if (w.c) return COLORS[w.c] || COLORS.w; return COLORS[TYPE_COLOR[w.t]] || COLORS.w; }
+function recipeCalc(R) {
+  const fixed = R.rows.filter(x => !x.auto).reduce((s, x) => s + num(x.ul, 0), 0);
+  const total = num(R.total, 20), dna = num(R.dna, 0), f = num(R.factor, 1);
+  const water = total - fixed - dna;
+  const rows = R.rows.map(x => ({ name: x.name, hl: x.hl, ul: x.auto ? water : num(x.ul, 0) }));
+  const mixPer = rows.reduce((s, x) => s + x.ul, 0);
+  return { rows, water, mixPer, f, dna, total, over: water < -1e-9 && R.rows.some(x => x.auto), sum: mixPer + dna };
+}
+function batchesOf(p) {
+  const N = filledIds(p).length;
+  if (p.batches && p.batches.length) return p.batches.map(b => ({ n: Math.max(0, Math.round(num(b.n, 0))), k: Math.max(1, Math.round(num(b.k, 1))) }));
+  return N ? [{ n: N, k: 1, auto: true }] : [];
+}
+function qxTargets(p) {
+  return p.qx.targets.map((t, i) => ({ i, name: (t.name || '').trim() || String(i + 1), type: t.type || 'Unknown', dye: t.dye || 'None' }))
+    .filter(t => t.dye !== 'None')
+    .map(t => ({ ...t, ch1: t.i === 0 ? t.dye : 'None', ch2: t.i === 1 ? t.dye : 'None' }));
+}
+function qxSummary(p) {
+  const ts = qxTargets(p).map(t => (t.dye + ' ' + (p.qx.targets[t.i].name || '').trim()).trim());
+  return [p.qx.supermix.replace(/^ddPCR /, ''), ...ts].join(' · ');
+}
+// 조성 줄마다 어느 표적의 primer·probe인지 읽는다. 표시가 없는 줄(예전 양식, 직접 더한 줄)은 이름으로 짐작해 빈 자리에 넣는다
+function ppTags(R) {
+  const has = [new Set(), new Set()];
+  const out = R.rows.map(x => (x.tg === 0 || x.tg === 1) && PP_BASE[x.k] ? (has[x.tg].add(x.k), { tg: x.tg, k: x.k }) : null);
+  R.rows.forEach((x, i) => {
+    const name = x.name || '';
+    if (out[i] || x.auto || /supermix/i.test(name)) return;
+    const k = ['F', 'R', 'P'].find(j => PP_RE[j].test(name)); if (!k) return;
+    const hint = /\b(hex|vic|ch\s*2)\b/i.test(name) ? 1 : /\b(fam|evagreen|ch\s*1)\b/i.test(name) ? 0 : null;
+    const tg = hint != null ? (has[hint].has(k) ? null : hint) : [0, 1].find(j => !has[j].has(k));
+    if (tg == null) return;
+    has[tg].add(k); out[i] = { tg, k };
+  });
+  return out;
+}
+// 표적마다 있어야 할 줄: probe 색(FAM·HEX·VIC)은 Forward·Reverse primer와 Probe, EvaGreen은 primer 둘
+const ppNeed = dye => dye === 'EvaGreen' ? ['F', 'R'] : ['F', 'R', 'P'];
+// 조성의 primer·probe 벌을 표적과 짝짓는다. 같은 자리(Ch1·Ch2) 표시가 있으면 그대로 잇고, 남은 벌과 표적은 순서대로 잇는다
+function ppPair(R, tgs) {
+  const tags = ppTags(R), have = new Map();
+  tags.forEach(t => { if (t) { if (!have.has(t.tg)) have.set(t.tg, new Set()); have.get(t.tg).add(t.k); } });
+  const pairs = [], freeT = [];
+  for (const t of tgs) (have.has(t.i) ? pairs.push({ s: t.i, t }) : freeT.push(t));
+  const freeS = [...have.keys()].sort().filter(s => !pairs.some(x => x.s === s));
+  while (freeS.length && freeT.length) pairs.push({ s: freeS.shift(), t: freeT.shift() });
+  for (const x of pairs) x.kinds = have.get(x.s);
+  return { tags, pairs, n: have.size };
+}
+// plate 하나의 표적과 반응 조성이 맞지 않는 점. 조성에 primer·probe 줄이 하나도 없으면 직접 짠 조성으로 보고 견주지 않는다
+function ppProblems(R, p) {
+  const tgs = qxTargets(p), pr = ppPair(R, tgs), out = [];
+  if (!pr.n || !tgs.length) return out;
+  if (pr.n !== tgs.length) out.push(Lf('표적은 {0}개인데 primer·probe는 {1}벌입니다.', tgs.length, pr.n));
+  for (const x of pr.pairs) {
+    const miss = ppNeed(x.t.dye).filter(k => !x.kinds.has(k));
+    if (miss.length) out.push(Lf('{0} 표적에 {1} 줄이 없습니다.', x.t.dye, miss.map(k => PP_BASE[k]).join(LANG === 'ko' ? '·' : ', ')));
+    if (x.t.dye === 'EvaGreen' && x.kinds.has('P')) out.push(L('EvaGreen 표적에는 Probe 줄이 필요 없습니다.'));
+  }
+  return out;
+}
+function ppStatus(sh) {
+  const used = sh.plates.filter(p => filledIds(p).length), ps = used.length ? used : sh.plates;
+  const per = ps.map(p => ({ p, tgs: qxTargets(p), probs: ppProblems(sh.recipe, p) })).filter(x => x.tgs.length);
+  return { per, bad: per.filter(x => x.probs.length) };
+}
+// 기본 이름 그대로이고 양도 기본값인 primer·probe 줄 (맞추기가 묻지 않고 뺄 수 있는 줄)
+const PP_DEF_RE = /^(Forward primer|Reverse primer|Probe)( \((FAM|HEX|VIC|EvaGreen)\))?$/;
+const ppIsDefault = x => PP_DEF_RE.test(x.name || '') && x.ul === PP_UL;
+// 맞추기에서 뺄 줄: 짝지을 표적이 없는 벌의 줄과 EvaGreen 표적의 Probe 줄
+function ppDrops(R, want, labels) {
+  const pr = ppPair(R, want.map(i => ({ i, dye: labels[i] })));
+  const to = new Map(pr.pairs.map(x => [x.s, x.t.i]));
+  return R.rows.filter((x, i) => { const t = pr.tags[i]; if (!t) return false; const g = to.get(t.tg); return g == null || (labels[g] === 'EvaGreen' && t.k === 'P'); });
+}
+// 조성을 표적에 맞춘다: 벌을 짝지은 표적 자리로 옮기고, 빠진 줄을 더하고(각 PP_UL µL), 필요 없는 줄을 뺀다.
+// 이미 적은 양은 바꾸지 않고, 기본 이름 그대로인 줄에만 색을 붙이거나 고친다
+function syncPP(R, want, labels) {
+  const pr = ppPair(R, want.map(i => ({ i, dye: labels[i] })));
+  const to = new Map(pr.pairs.map(x => [x.s, x.t.i]));
+  const drop = new Set(ppDrops(R, want, labels));
+  R.rows.forEach((x, i) => { const t = pr.tags[i]; if (t && !drop.has(x)) { x.tg = to.get(t.tg); x.k = t.k; } });
+  R.rows = R.rows.filter(x => !drop.has(x));
+  const multi = want.length > 1;
+  for (const x of R.rows) {
+    if (x.tg == null || !PP_BASE[x.k] || !labels[x.tg]) continue;
+    const b = PP_BASE[x.k], m = (x.name || '').match(/^(.*) \((FAM|HEX|VIC|EvaGreen)\)$/);
+    if ((x.name === b && multi) || (m && m[1] === b)) x.name = `${b} (${labels[x.tg]})`;
+  }
+  for (const tg of want) {
+    const has = new Set(R.rows.filter(x => x.tg === tg).map(x => x.k));
+    const add = ppNeed(labels[tg]).filter(k => !has.has(k)).map(k => ({ name: PP_BASE[k] + (multi && labels[tg] ? ` (${labels[tg]})` : ''), ul: PP_UL, hl: true, tg, k }));
+    if (!add.length) continue;
+    let at = R.rows.map(x => x.tg === tg).lastIndexOf(true) + 1;
+    if (!at) { at = R.rows.findIndex(x => x.tg != null && x.tg > tg); if (at < 0) { const last = R.rows.map(x => x.tg != null).lastIndexOf(true); const w = R.rows.findIndex(x => x.auto); at = last >= 0 ? last + 1 : w >= 0 ? w : R.rows.length; } }
+    R.rows.splice(at, 0, ...add);
+  }
+}
+function ppBtn(p) {
+  const tg = qxTargets(p), dyes = tg.map(t => t.dye);
+  return `<button data-act="ppsync" data-tg="${tg.map(t => t.i).join(',')}" data-dye="${esc(dyes.join(','))}">${esc(Lf('표적 {0}개에 맞추기 ({1})', tg.length, dyes.join('·')))}</button>`;
+}
+function ppWarnHTML() {
+  const st = ppStatus(S.sheet); if (!st.bad.length) return '';
+  const sig = x => x.tgs.map(t => t.i + t.dye).join(',');
+  const list = st.bad.map(x => `${x.p.name}: ${x.probs.join(' ')}`).join(' ');
+  const sigs = new Map(); for (const x of st.bad) if (!sigs.has(sig(x))) sigs.set(sig(x), x.p);
+  const mixed = new Set(st.per.map(sig)).size > 1;
+  return `<b>${L('반응 조성과 표적이 맞지 않습니다.')}</b> ${esc(list)}${mixed ? ' ' + L('plate마다 표적이 다릅니다. 반응 조성은 모든 plate에 같이 쓰므로 한쪽에 맞춥니다.') : ''}
+    <div class="row">${[...sigs.values()].map(ppBtn).join('')}</div>
+    <div class="hint">${Lf('맞추면 빠진 줄을 {0} µL씩 더하고, 쓰지 않는 표적의 줄과 EvaGreen 표적의 Probe 줄은 뺍니다. 직접 고친 줄을 뺄 때는 먼저 묻습니다. ‘나머지’ 칸은 다시 계산하고, 이미 적은 양은 바꾸지 않습니다.', PP_UL)}</div>`;
+}
+
+// ---------------- 상태 · 저장
+const S = { lib: null, sheet: null, undo: [], redo: [], snap: null,
+  ui: { pi: 0, sel: new Set(), anchor: null, cur: null, mode: 'edit', drag: null, editing: false, range: false, qxOpen: {} } };
+let storageOK = true, saveFailed = false, pending = false, saveTimer = 0;
+// 아티팩트(claude.ai) 안에서는 보는 사람이 확인될 때까지 이 브라우저 저장본을 열지 않고, 사람마다 따로 저장한다
+const IN_FRAME = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+const CLOUD_FIRST = IN_FRAME; // 틀 안이면 Claude인지 알 때까지 기다린다 (Claude 밖의 틀이면 load 때 이 브라우저 저장본을 연다)
+let LS_CUR = CLOUD_FIRST ? null : LS_KEY;
+function loadLib() { if (!LS_CUR) return null; try { const raw = localStorage.getItem(LS_CUR); return raw ? JSON.parse(raw) : null; } catch (e) { if (e.name !== 'SyntaxError') storageOK = false; return null; } }
+function freshLib() { const id = uid(); return { v: 1, cur: id, docs: { [id]: { updated: Date.now(), sheet: newSheet(), blank: true } }, deleted: {} }; }
+// 저장본을 검사해 새 객체로 정리한다 (읽을 수 없으면 null)
+function cleanLib(lib) {
+  if (!lib || typeof lib !== 'object' || !lib.docs || typeof lib.docs !== 'object') return null;
+  const out = { v: 1, cur: lib.cur, docs: {}, deleted: {} };
+  if (lib.prefs && typeof lib.prefs === 'object') out.prefs = lib.prefs;
+  for (const [id, d] of Object.entries(lib.docs)) {
+    if (!d || typeof d !== 'object') continue;
+    try { out.docs[id] = { updated: num(d.updated, 0), sheet: migrate(d.sheet) }; if (d.blank) out.docs[id].blank = true; } catch (e) { /* 깨진 양식은 버림 */ }
+  }
+  if (lib.deleted && typeof lib.deleted === 'object') for (const [id, t] of Object.entries(lib.deleted)) if (typeof t === 'number') out.deleted[id] = t;
+  if (!Object.keys(out.docs).length) Object.assign(out.docs, freshLib().docs);
+  if (!out.docs[out.cur]) out.cur = Object.keys(out.docs)[0];
+  return out;
+}
+// 다른 창이나 계정의 양식·지운 기록을 합친다. 고친 때가 늦은 쪽이 이기고, keep 양식(지금 고치는 중)은 건드리지 않는다
+function mergeLib(src, keep) {
+  const del = S.lib.deleted; let changed = false;
+  for (const [id, t] of Object.entries(src.deleted || {})) if (typeof t === 'number' && !(del[id] >= t)) del[id] = t;
+  for (const [id, d] of Object.entries(src.docs || {})) {
+    if (!d || typeof d.updated !== 'number' || d.blank || id === keep || del[id] >= d.updated) continue;
+    const L = S.lib.docs[id];
+    if (L && (L.updated || 0) >= d.updated) continue;
+    try { S.lib.docs[id] = { updated: d.updated, sheet: migrate(d.sheet) }; changed = true; } catch (e) { /* 읽을 수 없는 양식은 건너뜀 */ }
+  }
+  for (const [id, t] of Object.entries(del)) { const L = S.lib.docs[id]; if (L && id !== keep && (L.updated || 0) <= t) { delete S.lib.docs[id]; changed = true; } }
+  return changed;
+}
+// 목록이 바뀐 뒤 화면을 맞춘다
+function applyLib(cur0, msg) {
+  if (!Object.keys(S.lib.docs).length) Object.assign(S.lib.docs, freshLib().docs);
+  if (!S.lib.docs[S.lib.cur]) S.lib.cur = Object.entries(S.lib.docs).sort((a, b) => (b[1].updated || 0) - (a[1].updated || 0))[0][0];
+  if (S.lib.cur !== cur0 || S.sheet !== S.lib.docs[S.lib.cur].sheet) {
+    const pid = S.lib.cur === cur0 ? curPlate()?.id : null;
+    if (S.ui.editing) endEdit(false);
+    S.sheet = S.lib.docs[S.lib.cur].sheet; S.undo = []; S.redo = [];
+    if (pid) keepPlate(pid); else { S.ui.pi = 0; setSel(['A1']); }
+    renderAll(); if (msg) toast(L(msg));
+  }
+  if ($('#libDlg').open) openLib();
+}
+function saveLocal() {
+  if (!storageOK || !LS_CUR) return;
+  try { // 다른 창이 그사이 저장한 것을 먼저 합친다
+    const o = JSON.parse(localStorage.getItem(LS_CUR) || 'null'), cur0 = S.lib.cur;
+    if (o && o.docs && mergeLib(o, S.ui.editing || pending ? cur0 : null)) applyLib(cur0, '다른 창에서 고친 내용을 합쳤습니다');
+  } catch (e) { /* 읽을 수 없으면 덮어쓴다 */ }
+  try { localStorage.setItem(LS_CUR, JSON.stringify(S.lib)); saveFailed = false; } catch (e) { saveFailed = true; }
+}
+function saveLibNow() {
+  clearTimeout(saveTimer); pending = false;
+  saveLocal(); cloudPush(); setSaved();
+}
+function touch() {
+  let id = S.lib.cur; const d = S.lib.docs[id];
+  if (S.lib.deleted[id] >= (d.updated || 0)) { // 고치는 사이 다른 기기에서 지운 양식: 지운 기록은 두고 고친 것은 새 양식으로 남긴다
+    delete S.lib.docs[id]; id = S.lib.cur = uid(); S.lib.docs[id] = d; toast(L('다른 기기에서 지운 양식이라 새 양식으로 남겼습니다'), 4000);
+  }
+  d.updated = Date.now(); delete d.blank;
+  CL.mine.add(id); CL.dirty.add(id); pending = true;
+  clearTimeout(saveTimer); saveTimer = setTimeout(saveLibNow, 350); setSaved();
+}
+function setSaved() {
+  const el = $('#saved'), w = $('#warn');
+  const cl = CL.state, cloudOK = cl === 'ok' && CL.ready;
+  const localBad = !storageOK || saveFailed, cloudBad = ['fail', 'ro', 'full', 'off', 'nouser'].includes(cl);
+  if ((localBad && !cloudOK) || cloudBad) {
+    el.textContent = L(cloudBad ? '계정 저장 안 됨' : '자동 저장 안 됨'); el.classList.add('bad'); w.hidden = false;
+    const keep = L(localBad || !LS_CUR ? ' 작업이 끝나면 ‘파일로 저장’으로 보관하세요.' : ' 이 브라우저에는 저장되고 있습니다.');
+    w.textContent = cloudBad ? L({ fail: '계정에 저장하지 못해 다시 시도하고 있습니다.', ro: '계정에 저장하지 못한 양식이 있습니다.', full: '계정 저장 공간이 찼습니다. 안 쓰는 양식을 지워 주세요.', off: '계정 저장 연결이 끊겼습니다. 페이지를 다시 열면 다시 연결합니다.', nouser: '계정을 확인하지 못해 저장하지 않고 있습니다. 페이지를 다시 열어 보세요.' }[cl]) + keep
+      : L(saveFailed ? '저장 공간이 모자라 자동 저장하지 못했습니다. ‘파일로 저장’으로 먼저 보관하고, 안 쓰는 양식을 지운 뒤 다시 고쳐 보세요.'
+      : cl ? '이 브라우저에는 저장되지 않습니다. 계정에 연결되면 계정에 저장합니다.' : '이 브라우저에서는 자동 저장이 되지 않습니다. 작업이 끝나면 ‘파일로 저장’으로 보관하세요.');
+    return;
+  }
+  w.hidden = true; el.classList.remove('bad');
+  if (pending || (CL.ready && (CL.busy || CL.queue.size))) { el.textContent = L('저장 중…'); return; }
+  if (cl === 'load' || cl === 'slow') { el.textContent = L(cl === 'load' ? '계정에서 불러오는 중…' : '계정 연결 기다리는 중 · 이 브라우저에 저장됨'); return; }
+  const d = new Date(S.lib.docs[S.lib.cur].updated || Date.now());
+  el.textContent = `${L(cloudOK ? '계정에 저장됨' : '자동 저장됨')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+// ---------------- 계정 저장: claude.ai 아티팩트로 열었을 때만 켜진다 (그 밖에서는 이 브라우저에만 저장)
+// 양식 하나를 문서 하나로 둔다: data/users/<내 id>/<양식 id> = {updated, sheet}. 지운 양식은 같은 자리에 {deleted: 지운 때}를 남긴다.
+const CL = { col: null, state: CLOUD_FIRST ? 'load' : '', ready: false, busy: false, dirty: new Set(), queue: new Set(), mine: new Set(), bad: new Set(), rdocs: {}, flying: null, retry: 0 };
+const OFF_CODES = ['revoked', 'not_granted', 'capability_disabled', 'capability_removed'];
+let DL; // 아티팩트의 downloads 기능: undefined = 아직 모름, null = 없음
+function claudeUse(name, ms) {
+  const C = window.claude;
+  if (!C || typeof C.use !== 'function') return Promise.resolve(null);
+  const p = Promise.resolve().then(() => C.use(name)).catch(() => null);
+  return ms ? Promise.race([p, new Promise(r => setTimeout(() => r(undefined), ms))]) : p;
+}
+// 저장 위치를 바꾼다. 이 창에서 만들거나 고치거나 지운 양식(CL.mine)만 함께 옮긴다
+function switchLib(key) {
+  const boot = S.lib, cur0 = boot.cur, docs = {}, deleted = {};
+  if (S.ui.editing) CL.mine.add(cur0);
+  for (const id of CL.mine) { if (boot.docs[id]) docs[id] = boot.docs[id]; if (boot.deleted[id]) deleted[id] = boot.deleted[id]; }
+  const curDoc = docs[cur0]; delete docs[cur0];
+  LS_CUR = key;
+  S.lib = cleanLib(loadLib()) || freshLib();
+  if (!S.lib.prefs && boot.prefs) S.lib.prefs = boot.prefs;
+  mergeLib({ docs, deleted });
+  if (curDoc && !(S.lib.deleted[cur0] >= curDoc.updated) && (S.lib.docs[cur0]?.updated || 0) <= curDoc.updated) { S.lib.docs[cur0] = curDoc; S.lib.cur = cur0; }
+  if (curDoc || Object.keys(docs).length) for (const [id, d] of Object.entries(S.lib.docs)) if (d.blank && id !== S.lib.cur) delete S.lib.docs[id];
+  applyLib(cur0); loadPrefs(); saveLocal();
+}
+// Claude 밖의 틀 안에서 열었을 때: 이 브라우저 저장본을 연다
+function localOnly() { CL.state = ''; CL.col = null; if (!LS_CUR) switchLib(LS_KEY); setSaved(); }
+async function cloudInit() {
+  claudeUse('downloads').then(x => { DL = x || null; if (DL) $('[data-act="print"]').title = L(PRINT_TITLE_DL); });
+  const [db, user] = await Promise.all([claudeUse('db', 15000), claudeUse('user', 15000)]);
+  let me = null;
+  if (user) try { me = await Promise.race([user.id(), new Promise(r => setTimeout(() => r(null), 15000))]); } catch (e) { /* 로그인하지 않은 보기 */ }
+  // 누구인지 모르면 다른 사람 것이 열리지 않게 이 브라우저 저장본도 열지 않는다
+  if (!me) { CL.state = 'nouser'; setSaved(); return; }
+  switchLib(LS_KEY + ':' + me);
+  try { if (db) CL.col = db.collection('data/users/' + me); } catch (e) { CL.col = null; }
+  if (!CL.col) { CL.state = ''; setSaved(); return; } // 계정 저장 없이 이 브라우저에만 (사람마다 따로)
+  CL.state = 'load'; setSaved();
+  const slow = setTimeout(() => { if (!CL.ready) { CL.state = 'slow'; setSaved(); } }, 10000);
+  CL.col.onSnapshot(snap => { if (!snap.metadata.fromCache) { clearTimeout(slow); onCloud(snap); } }, // 캐시는 이 브라우저 저장본으로 충분하다
+    () => { clearTimeout(slow); CL.state = 'off'; CL.ready = false; setSaved(); });
+}
+function onCloud(snap) {
+  const remote = {}, rdel = {};
+  for (const d of snap.docs) {
+    const v = d.data(); if (!v) continue;
+    if (typeof v.deleted === 'number') rdel[d.id] = v.deleted;
+    else if (typeof v.updated === 'number' && v.sheet) remote[d.id] = v;
+  }
+  CL.rdocs = remote;
+  const cur0 = S.lib.cur, busy = S.ui.editing || pending;
+  let changed = mergeLib({ docs: remote, deleted: rdel }, busy ? cur0 : null);
+  // 처음 연 기기에 저절로 생긴 빈 양식은 올리지 않고, 계정에 양식이 있으면 지운다 (지금 입력 중이면 둔다)
+  if (Object.keys(remote).some(id => S.lib.docs[id])) for (const [id, d] of Object.entries(S.lib.docs)) if (d.blank && !(id === cur0 && busy)) { delete S.lib.docs[id]; changed = true; }
+  // 계정에 없거나 계정 것보다 새것, 계정에 아직 안 알린 지운 기록은 올린다
+  for (const [id, L] of Object.entries(S.lib.docs)) {
+    const R = remote[id];
+    if (L.blank || (CL.flying && CL.flying.id === id && CL.flying.updated === L.updated)) continue; // 지금 올리는 중인 것
+    if (!R || (L.updated || 0) > R.updated) CL.queue.add(id); else CL.queue.delete(id);
+  }
+  for (const [id, t] of Object.entries(S.lib.deleted)) if (!S.lib.docs[id] && !(rdel[id] >= t) && !(remote[id]?.updated > t)) CL.queue.add(id);
+  if (!CL.ready) { CL.ready = true; $('#saveHelp').textContent = L(SAVE_HELP_CLOUD); }
+  if (CL.state === 'load' || CL.state === 'slow') CL.state = 'ok';
+  if (changed) { applyLib(cur0, '계정에 저장된 내용을 불러왔습니다'); saveLocal(); }
+  cloudFlush(); setSaved();
+}
+function cloudPush() {
+  if (CL.col) for (const id of CL.dirty) CL.queue.add(id); // 계정 연결 전이면 첫 동기화 때 한꺼번에 비교해 올린다
+  CL.dirty.clear(); cloudFlush();
+}
+// 한 번에 하나씩 쓴다. 쓰는 동안 같은 양식을 또 고치면 다시 줄에 서서 한 번 더 쓴다
+async function cloudFlush() {
+  if (!CL.ready || CL.busy || !CL.queue.size || CL.state === 'off') return;
+  CL.busy = true; setSaved();
+  const failed = []; let err = null, took = false;
+  while (CL.queue.size) {
+    const id = CL.queue.values().next().value; CL.queue.delete(id);
+    const L = S.lib.docs[id], t = S.lib.deleted[id], R = CL.rdocs[id];
+    if (L && R && R.updated > (L.updated || 0)) { // 계정 쪽을 더 늦게 고쳤으면 덮어쓰지 않고 받아 온다 (그 양식에 입력 중이면 두고, 다음에 고친 쪽이 남는다)
+      if (!(id === S.lib.cur && (S.ui.editing || pending))) try { S.lib.docs[id] = { updated: R.updated, sheet: migrate(R.sheet) }; took = true; } catch (e) { /* 읽을 수 없으면 둔다 */ }
+      continue;
+    }
+    const body = L ? (!L.blank && !(t >= (L.updated || 0)) ? { updated: L.updated || Date.now(), sheet: L.sheet } : null) : t ? { deleted: t } : null;
+    if (!body) continue;
+    CL.flying = { id, updated: body.updated };
+    try { await CL.col.doc(id).set(body); CL.bad.delete(id); }
+    catch (e) {
+      err = e; const c = e && e.code;
+      if (c === 'invalid_argument' || c === 'transform_error') { CL.bad.add(id); continue; } // 이 양식만 못 올림 (모양이 잘못됐거나 너무 큼). 다시 고치면 또 해 본다
+      failed.push(id);
+      if (OFF_CODES.includes(c)) break;
+    }
+  }
+  CL.flying = null;
+  for (const id of failed) CL.queue.add(id);
+  for (const id of CL.bad) if (!S.lib.docs[id]) CL.bad.delete(id);
+  if (took) { applyLib(S.lib.cur, '다른 기기에서 고친 내용을 불러왔습니다'); saveLocal(); }
+  if (CL.state !== 'off') { // 쓰는 사이 연결이 끊겼으면 그 표시를 지우지 않는다
+    const c = err && err.code;
+    CL.state = OFF_CODES.includes(c) ? 'off' : c === 'quota_exceeded' ? 'full' : failed.length ? 'fail' : CL.bad.size ? 'ro' : 'ok';
+    if (CL.state === 'fail' && !CL.retry) CL.retry = setTimeout(() => { CL.retry = 0; cloudFlush(); }, 15000);
+  }
+  CL.busy = false; setSaved();
+}
+window.addEventListener('pagehide', () => { if (pending) saveLibNow(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && pending) saveLibNow(); });
+// plate 순서가 바뀌어도 보고 있던 plate와 고른 칸을 그대로 둔다
+function keepPlate(pid) {
+  const i = S.sheet.plates.findIndex(p => p.id === pid);
+  if (i >= 0) S.ui.pi = i;
+  else { S.ui.pi = Math.min(S.ui.pi, S.sheet.plates.length - 1); S.ui.sel = new Set(); S.ui.cur = S.ui.anchor = null; }
+}
+function commit(fn, scope) {
+  const pid = curPlate()?.id;
+  S.undo.push(JSON.stringify(S.sheet)); if (S.undo.length > 200) S.undo.shift(); S.redo.length = 0;
+  fn(S.sheet); keepPlate(pid); touch(); rerender(scope);
+}
+function undo() {
+  if (!S.undo.length) return toast(L('되돌릴 것이 없습니다'));
+  const pid = curPlate()?.id;
+  S.redo.push(JSON.stringify(S.sheet)); S.sheet = S.lib.docs[S.lib.cur].sheet = JSON.parse(S.undo.pop()); keepPlate(pid); touch(); renderAll();
+}
+function redo() {
+  if (!S.redo.length) return toast(L('다시 할 것이 없습니다'));
+  const pid = curPlate()?.id;
+  S.undo.push(JSON.stringify(S.sheet)); S.sheet = S.lib.docs[S.lib.cur].sheet = JSON.parse(S.redo.pop()); keepPlate(pid); touch(); renderAll();
+}
+function openDoc(id) {
+  if (S.ui.editing) endEdit(false);
+  S.lib.cur = id; S.sheet = S.lib.docs[id].sheet = migrate(S.lib.docs[id].sheet); S.undo = []; S.redo = [];
+  S.ui.pi = 0; setSel(['A1']); saveLibNow(); renderAll();
+}
+function addDoc(sheet) { const id = uid(); S.lib.docs[id] = { updated: Date.now(), sheet: migrate(sheet) }; CL.mine.add(id); CL.dirty.add(id); openDoc(id); }
+
+// ---------------- 화면 그리기
+const curPlate = () => S.sheet.plates[S.ui.pi];
+function plateStats(p) {
+  const ids = filledIds(p), cnt = { NTC: 0, 'Pos Ctrl': 0, 'Neg Ctrl': 0 };
+  for (const id of ids) { const t = p.wells[id].t; if (t in cnt) cnt[t]++; }
+  const parts = [Lf('well {0}개', ids.length)];
+  if (cnt.NTC) parts.push(`NTC ${cnt.NTC}`); if (cnt['Pos Ctrl']) parts.push(`Pos ${cnt['Pos Ctrl']}`); if (cnt['Neg Ctrl']) parts.push(`Neg ${cnt['Neg Ctrl']}`);
+  const done = ids.filter(id => p.done[id]).length; if (done) parts.push(`✓ ${done}`);
+  return parts.join(' · ');
+}
+const PRINT_TYPE = { 'NTC': 'NTC', 'Pos Ctrl': 'Pos', 'Neg Ctrl': 'Neg' };
+function cellHTML(p, id, print) {
+  const w = p.wells[id]; const name = w?.n || '', ty = w?.t && TYPES[w.t] ? w.t : '';
+  if (print) { // 인쇄에서는 control 종류를 글자로 남긴다: 이름이 없으면 칸에 종류를, 있으면 왼쪽 위에 짧게
+    const cls = lenClass(name || ty), tag = name && ty ? `<i class="tt">${PRINT_TYPE[ty]}</i>` : '';
+    return `<td${cls ? ` class="${cls}"` : ''} data-w="${id}" style="background:${wellColor(w)}">${tag}<span class="nm">${name ? esc(name) : ty ? `<em class="ty">${esc(ty)}</em>` : ''}</span></td>`;
+  }
+  const cls = ['w', lenClass(name)];
+  if (p.done[id]) cls.push('done');
+  const tt = ty ? `<i class="tt" title="${esc(ty)}">${TYPES[ty]}</i>` : '';
+  return `<td class="${cls.join(' ').trim()}" data-w="${id}" style="background:${wellColor(w)}">${tt}<span class="nm">${esc(name)}</span></td>`;
+}
+function gridHTML(p, pi, print) {
+  let h = `<table class="${print ? 'pr' : 'pl'}" data-pi="${pi}"><thead><tr><th class="corner"${print ? '' : ` title="${L('전체 선택')}"`}></th>`;
+  for (let c = 0; c < NC; c++) h += `<th class="ch" data-c="${c}">${c + 1}</th>`;
+  h += '</tr></thead><tbody>';
+  for (let r = 0; r < 8; r++) {
+    h += `<tr><th class="rh" data-r="${r}">${ROWS[r]}</th>`;
+    for (let c = 0; c < NC; c++) h += cellHTML(p, WID(r, c), print);
+    h += '</tr>';
+  }
+  return h + '</tbody></table>';
+}
+// 통 종류가 여럿이어도 표 하나에 열로 나란히 놓는다 (인쇄 높이가 늘지 않게)
+function mixTablesHTML(p, print) {
+  const c = recipeCalc(S.sheet.recipe), bs = batchesOf(p);
+  if (!bs.length) return '';
+  const ms = bs.map(b => b.n * c.f), one = bs.length === 1, k = bs.length;
+  const probs = ppProblems(S.sheet.recipe, p);
+  let warn = c.over ? `<div class="mixwarn">${L('조성 확인 필요: ‘나머지’ 성분이 음수입니다')}</div>` : '';
+  if (probs.length) warn += `<div class="mixwarn">${esc(Lf('조성 확인 필요: {0}', probs.join(' ')))}${print ? '' : ppBtn(p)}</div>`;
+  const capText = (b, m) => Lf('{0}× · {1}개 제작<small>{2} well분</small>', fmt(m), b.k, b.n);
+  let h = `<div class="mixbox">${warn}<table class="mix${one ? '' : ' multi'}">`;
+  h += one ? `<caption>${capText(bs[0], ms[0])}</caption><tbody>` : `<thead><tr><th></th>${bs.map((b, i) => `<th class="cap">${capText(b, ms[i])}</th>`).join('')}</tr></thead><tbody>`;
+  for (const x of c.rows) h += `<tr${x.hl ? ' class="hl"' : ''}><th>${esc(x.name)}</th>${ms.map(m => `<td>${fmt(x.ul * m)}</td>`).join('')}</tr>`;
+  if (!one) h += `<tr class="tubes"><th>${L('한 통')}</th>${ms.map(m => `<td>${fmt(c.mixPer * m)} µL</td>`).join('')}</tr>`;
+  // well 하나에 넣는 것: 여분을 곱해 만든 양과 카트리지에 넣는 반응 부피를 나눠 적는다. NTC에는 DNA 대신 같은 부피의 물
+  const td = v => `<td colspan="${k}">${v}</td>`, ntc = filledIds(p).filter(id => p.wells[id].t === 'NTC').length;
+  h += `<tr class="s1"><th>${L('1 well 마스터믹스')}</th>${td(fmt(c.mixPer * c.f) + ' µL')}</tr><tr><th>${ntc && c.dna > 0 ? L('1 well DNA (NTC는 같은 양의 물)') : L('1 well DNA')}</th>${td(fmt(c.dna * c.f) + ' µL')}</tr>`;
+  h += `<tr class="s1"><th>${L('1 well 준비량 (여분 포함)')}</th>${td(fmt(c.sum * c.f) + ' µL')}</tr><tr class="load"><th>${L('카트리지에 넣는 양')}</th>${td(fmt(c.total) + ' µL')}</tr>`;
+  h += '</tbody></table>';
+  return h + (one ? `<div class="tube">${Lf('한 통 {0} µL', fmt(c.mixPer * ms[0]))}</div>` : '') + '</div>';
+}
+function batchNote(p) {
+  const N = filledIds(p).length, cap = batchesOf(p).reduce((s, b) => s + b.n * b.k, 0);
+  if (!N && !cap) return L('well을 채우면 마스터믹스 양이 나옵니다.');
+  const tail = cap < N ? ` <b class="bad">${Lf('{0} well 모자람', N - cap)}</b>` : cap > N ? ' ' + Lf('(여분 {0} well)', cap - N) : '';
+  return Lf('채운 well {0}개 · 만드는 양 {1} well분', N, cap) + tail;
+}
+function batchHTML(p) {
+  const auto = !(p.batches && p.batches.length);
+  let h = `<div class="batched"><div class="bh"><b>${L('마스터믹스 통')}</b> <span class="hint">${L(auto ? '채운 well 수에 맞춤' : '직접 정함')}</span></div>`;
+  if (!auto) p.batches.forEach((b, i) => {
+    h += `<div class="brow">${Lf('{0} well분 ×{1} 개', `<input type="number" min="0" step="1" data-b="${i}.n" value="${esc(b.n)}" aria-label="${L('well 수')}">`, `<input type="number" min="1" step="1" data-b="${i}.k" value="${esc(b.k)}" aria-label="${L('통 수')}">`)}<button data-act="bdel" data-i="${i}" title="${L('이 줄 지우기')}">×</button></div>`;
+  });
+  h += `<div class="row">${auto ? `<button data-act="bsplit">${L('둘로 나누기')}</button><button data-act="badd">${L('직접 정하기')}</button>` : `<button data-act="badd">${L('+ 줄 추가')}</button><button data-act="bauto">${L('자동으로')}</button>`}</div>`;
+  return h + `<div class="bnote" data-calc="bnote">${batchNote(p)}</div></div>`;
+}
+function qxHTML(p) {
+  const q = p.qx, t = q.targets;
+  const tgt = (i) => `<div class="tg"><b>Ch${i + 1}</b><select data-qt="${i}.dye" aria-label="${Lf('Ch{0} 색', i + 1)}">${opts(DYES[i], t[i].dye)}</select><input data-qt="${i}.name" value="${esc(t[i].name)}" placeholder="${L('Target 이름')}" autocomplete="off"><select data-qt="${i}.type" aria-label="Target type">${opts(['Unknown', 'Reference'], t[i].type)}</select></div>`;
+  return `<details class="qx" data-qxid="${p.id}"${S.ui.qxOpen[p.id] ? ' open' : ''}><summary>${L('QX Manager 설정')} <span class="hint" data-calc="qxsum">${esc(qxSummary(p))}</span></summary>
+    <div class="qgrid">
+      <label>Supermix <select data-q="supermix">${opts(SUPERMIXES, q.supermix)}</select></label>
+      <label>Experiment <span>Direct Quantification (DQ)</span></label>
+      ${tgt(0)}${tgt(1)}
+      <p class="hint" style="margin:0">${L('Assay type은 Single Target per Channel로 씁니다. 다른 Experiment와 Assay type은 QX Manager에서 정합니다. 색을 None으로 두면 그 채널은 CSV에 넣지 않습니다. ‘QX&nbsp;CSV’ 파일은 QX Manager의 Add Plate → Configure Plate → Plate Information에서 Browse로 불러옵니다. 장비 PC에서 불러오기는 아직 확인하지 않았습니다.')}</p>
+    </div></details>`;
+}
+function plateCard(p, pi) {
+  const n = S.sheet.plates.length;
+  return `<section class="card plate${pi === S.ui.pi ? ' active' : ''}" data-pi="${pi}">
+    <div class="ph">
+      <input class="pname" data-pf="name" value="${esc(p.name)}" aria-label="${L('plate 이름')}" autocomplete="off">
+      <span class="stats" data-calc="stats">${plateStats(p)}</span><span class="sp"></span>
+      <button data-act="csv" title="${L('QX Manager에서 불러올 plate template')}">QX CSV</button>
+      <button data-act="dup">${L('복제')}</button>
+      <button data-act="up" title="${L('위로')}"${pi === 0 ? ' disabled' : ''}>↑</button>
+      <button data-act="down" title="${L('아래로')}"${pi === n - 1 ? ' disabled' : ''}>↓</button>
+      <button data-act="del" class="danger">${L('삭제')}</button>
+    </div>
+    <div class="pb">
+      <div class="gridwrap">${gridHTML(p, pi)}</div>
+      <div class="mixwrap"><div class="mixtables" data-calc="mix">${mixTablesHTML(p)}</div>${batchHTML(p)}</div>
+    </div>
+    ${qxHTML(p)}
+  </section>`;
+}
+function recipeHTML() {
+  const R = S.sheet.recipe, c = recipeCalc(R);
+  let h = `<section class="card" id="recipe"><div class="ch2"><b>${L('반응 조성')}</b><span class="hint">${L('well 1개 기준. 모든 plate에 같이 씁니다')}</span></div>
+    <div class="ppwarn" data-calc="pp">${ppWarnHTML()}</div>
+    <div class="rgrid">
+      <label>${L('반응 부피')} <input type="number" step="0.1" min="0" data-r="total" value="${esc(R.total)}"> µL</label>
+      <label>DNA <input type="number" step="0.1" min="0" data-r="dna" value="${esc(R.dna)}"> µL</label>
+      <label>${L('여분 배수')} <input type="number" step="0.01" min="1" data-r="factor" value="${esc(R.factor)}"> <span class="hint">${L('1.1이면 well마다 10% 더 만듦')}</span></label>
+    </div>
+    <table class="rt"><thead><tr><th>${L('성분 (마스터믹스)')}</th><th>µL / well</th><th>${L('파랑 칸')}</th><th></th></tr></thead><tbody>`;
+  R.rows.forEach((x, i) => {
+    const ul = x.auto ? `<span class="auto" data-calc="water">${fmt(c.water)}</span>` : `<input type="number" step="0.05" min="0" data-rr="${i}.ul" value="${esc(x.ul)}">`;
+    h += `<tr><td><input data-rr="${i}.name" value="${esc(x.name)}" autocomplete="off"></td><td>${ul}<label class="mini"><input type="checkbox" data-rr="${i}.auto"${x.auto ? ' checked' : ''}>${L('나머지')}</label></td>
+      <td style="text-align:center"><input type="checkbox" data-rr="${i}.hl"${x.hl ? ' checked' : ''} aria-label="${L('파랑 칸')}"></td><td><button data-act="rdel" data-i="${i}" title="${L('이 성분 지우기')}">×</button></td></tr>`;
+  });
+  return h + `</tbody></table><div class="row"><button data-act="radd">${L('+ 성분 추가')}</button></div><p class="calc" data-calc="line">${recipeLine(c)}</p></section>`;
+}
+function recipeLine(c) {
+  let bad = '';
+  if (c.over) bad = ` <b class="bad">${Lf('‘나머지’ 성분이 {0} µL로 음수입니다. 다른 성분이나 DNA 양을 줄이세요.', fmt(c.water))}</b>`;
+  else if (Math.abs(c.sum - c.total) > 1e-6) bad = ` <b class="bad">${Lf('합이 반응 부피 {0} µL와 다릅니다 ({1} µL).', fmt(c.total), fmt(c.sum))}</b>`;
+  if (c.f < 1) bad += ` <b class="bad">${L('여분 배수는 1 이상이어야 합니다.')}</b>`;
+  return Lf('well 1개: 마스터믹스 {0} µL + DNA {1} µL = {2} µL.', fmt(c.mixPer), fmt(c.dna), fmt(c.sum)) + bad + ' '
+    + Lf('여분 배수({0})를 곱해 well마다 마스터믹스 {1} µL + DNA {2} µL = {3} µL를 만들고, 그중 {4} µL를 카트리지에 넣습니다.', fmt(c.f), fmt(c.mixPer * c.f), fmt(c.dna * c.f), fmt(c.sum * c.f), fmt(c.total)) + ' '
+    + L('NTC well에는 DNA 대신 같은 부피의 물을 넣습니다.');
+}
+function renderAll() {
+  const sh = S.sheet;
+  if (S.ui.pi >= sh.plates.length) { S.ui.pi = Math.max(0, sh.plates.length - 1); S.ui.sel = new Set(); S.ui.cur = S.ui.anchor = null; }
+  for (const id of [...S.ui.sel]) if (!ALL.includes(id)) S.ui.sel.delete(id);
+  $('#title').value = sh.title || ''; $('#date').value = sh.date || ''; $('#notes').value = sh.notes || '';
+  $('#perPage').value = String(sh.print.perPage); $('#showQx').checked = !!sh.print.showQx;
+  document.title = (sh.title || 'plate') + ' · ' + L('ddPCR plate 양식');
+  $('#plates').innerHTML = sh.plates.map(plateCard).join('');
+  $('#recipeWrap').innerHTML = recipeHTML();
+  setSaved(); updateSel(false);
+}
+function renderGrid(pi) {
+  const sec = $(`#plates section[data-pi="${pi}"]`); if (!sec) return renderAll();
+  $('.gridwrap', sec).innerHTML = gridHTML(S.sheet.plates[pi], pi);
+}
+function refreshDerived() {
+  const sh = S.sheet;
+  document.title = (sh.title || 'plate') + ' · ' + L('ddPCR plate 양식');
+  $$('#plates section.plate').forEach(sec => {
+    const p = sh.plates[+sec.dataset.pi]; if (!p) return;
+    $('[data-calc=mix]', sec).innerHTML = mixTablesHTML(p);
+    $('[data-calc=bnote]', sec).innerHTML = batchNote(p);
+    $('[data-calc=stats]', sec).textContent = plateStats(p);
+    $('[data-calc=qxsum]', sec).textContent = qxSummary(p);
+  });
+  const c = recipeCalc(sh.recipe);
+  $$('[data-calc=water]').forEach(el => el.textContent = fmt(c.water));
+  const line = $('[data-calc=line]'); if (line) line.innerHTML = recipeLine(c);
+  const pw = $('[data-calc=pp]'); if (pw) pw.innerHTML = ppWarnHTML();
+}
+function rerender(scope) {
+  if (scope === 'grid' || scope === 'gridnf') { renderGrid(S.ui.pi); refreshDerived(); updateSel(scope === 'grid'); }
+  else if (scope === 'derived') refreshDerived();
+  else renderAll();
+}
+
+// ---------------- 선택
+function rectIds(a, b) {
+  const r0 = Math.min(a.r, b.r), r1 = Math.max(a.r, b.r), c0 = Math.min(a.c, b.c), c1 = Math.max(a.c, b.c), out = [];
+  for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) out.push(WID(r, c));
+  return out;
+}
+function selOrdered(order) {
+  return [...S.ui.sel].sort((x, y) => { const a = parseWid(x), b = parseWid(y); return order === 'row' ? (a.r - b.r) || (a.c - b.c) : (a.c - b.c) || (a.r - b.r); });
+}
+function selLabel(ids) {
+  if (ids.length === 1) return ids[0];
+  const ps = ids.map(parseWid), r0 = Math.min(...ps.map(p => p.r)), r1 = Math.max(...ps.map(p => p.r)), c0 = Math.min(...ps.map(p => p.c)), c1 = Math.max(...ps.map(p => p.c));
+  const rect = (r1 - r0 + 1) * (c1 - c0 + 1) === ids.length;
+  return rect ? `${WID(r0, c0)}–${WID(r1, c1)}` : L('여러 칸');
+}
+function setSel(ids, cur) { S.ui.sel = new Set(ids); S.ui.cur = cur ?? ids[0] ?? null; S.ui.anchor = S.ui.cur; }
+function updateSel(focus) {
+  $$('#plates td.w.sel, #plates td.w.cur').forEach(td => td.classList.remove('sel', 'cur'));
+  const tbl = $(`#plates table.pl[data-pi="${S.ui.pi}"]`);
+  if (tbl) {
+    for (const id of S.ui.sel) tbl.querySelector(`td[data-w="${id}"]`)?.classList.add('sel');
+    if (S.ui.cur) tbl.querySelector(`td[data-w="${S.ui.cur}"]`)?.classList.add('cur');
+  }
+  $$('#plates section.plate').forEach(s => s.classList.toggle('active', +s.dataset.pi === S.ui.pi));
+  placeGi(focus); renderPanel();
+}
+
+// ---------------- 칸 안 입력
+const gi = document.createElement('input');
+gi.id = 'gi'; gi.autocomplete = 'off'; gi.spellcheck = false; gi.setAttribute('aria-label', L('칸 이름 입력'));
+function curTd() { return S.ui.cur ? $(`#plates table.pl[data-pi="${S.ui.pi}"] td[data-w="${S.ui.cur}"]`) : null; }
+function armGi() { if (!S.ui.editing) { gi.value = ' '; gi.select(); } }
+function placeGi(focus) {
+  const td = curTd();
+  if (!td || S.ui.mode === 'check') { if (gi.parentNode) gi.remove(); return; }
+  const had = document.activeElement === gi;
+  if (gi.parentNode !== td) td.appendChild(gi);
+  if ((focus && S.ui.ptr !== 'touch') || had) { gi.focus({ preventScroll: true }); armGi(); }
+}
+function startEdit(text) {
+  S.ui.editing = true; gi.classList.add('editing');
+  if (text != null) { gi.value = text; gi.setSelectionRange(text.length, text.length); }
+}
+// keep=false: 다른 입력 칸을 눌러 빠져나간 경우라 칸 입력으로 포커스를 되돌리지 않는다
+function endEdit(save, move, all, keep = true) {
+  if (!S.ui.editing) return;
+  const v = gi.value.trim(); S.ui.editing = false; gi.classList.remove('editing');
+  if (save) {
+    const ids = all ? [...S.ui.sel] : [S.ui.cur];
+    commit(sh => { for (const id of ids) setWell(sh.plates[S.ui.pi], id, { n: v }); }, keep ? 'grid' : 'gridnf');
+  }
+  if (move) moveCur(move, false, true); else { if (keep) armGi(); renderPanel(); }
+}
+function moveCur(dir, extend, viaEnter) {
+  if (!S.ui.cur) return;
+  if (viaEnter && S.ui.sel.size > 1) { // 고른 칸 안에서 돈다
+    const ord = selOrdered(dir === 'left' || dir === 'right' ? 'row' : 'col');
+    let i = ord.indexOf(S.ui.cur); i = (i + (dir === 'up' || dir === 'left' ? -1 : 1) + ord.length) % ord.length;
+    S.ui.cur = ord[i]; return updateSel(true);
+  }
+  let { r, c } = parseWid(S.ui.cur);
+  if (extend) {
+    if (dir === 'up') r = Math.max(0, r - 1); if (dir === 'down') r = Math.min(7, r + 1);
+    if (dir === 'left') c = Math.max(0, c - 1); if (dir === 'right') c = Math.min(NC - 1, c + 1);
+    const a = parseWid(S.ui.anchor || S.ui.cur); S.ui.cur = WID(r, c); S.ui.sel = new Set(rectIds(a, { r, c }));
+    return updateSel(true);
+  }
+  if (dir === 'down') { r++; if (r > 7) { if (c < NC - 1) { r = 0; c++; } else r = 7; } }
+  if (dir === 'up') { r--; if (r < 0) { if (c > 0) { r = 7; c--; } else r = 0; } }
+  if (dir === 'right') { c++; if (c > NC - 1) { if (r < 7) { c = 0; r++; } else c = NC - 1; } }
+  if (dir === 'left') { c--; if (c < 0) { if (r > 0) { c = NC - 1; r--; } else c = 0; } }
+  setSel([WID(r, c)]); updateSel(true);
+}
+gi.addEventListener('input', () => { if (!S.ui.editing) startEdit(); });
+gi.addEventListener('compositionstart', () => { if (!S.ui.editing) startEdit(); });
+gi.addEventListener('blur', () => { if (S.ui.editing) endEdit(true, null, false, false); });
+gi.addEventListener('keydown', e => {
+  if (e.isComposing || e.keyCode === 229) return;
+  const k = e.key, ed = S.ui.editing, mod = e.ctrlKey || e.metaKey;
+  if (k === 'Enter') { e.preventDefault(); if (ed) endEdit(true, mod ? null : (e.shiftKey ? 'up' : 'down'), mod); else if (!mod) moveCur(e.shiftKey ? 'up' : 'down', false, true); return; }
+  if (k === 'Tab') { e.preventDefault(); if (ed) endEdit(true, e.shiftKey ? 'left' : 'right'); else moveCur(e.shiftKey ? 'left' : 'right', false, true); return; }
+  if (k === 'Escape') { e.preventDefault(); if (ed) { S.ui.editing = false; gi.classList.remove('editing'); armGi(); } else { setSel(S.ui.cur ? [S.ui.cur] : []); updateSel(true); } return; }
+  if (k === 'F2') { e.preventDefault(); if (!ed) startEdit(curPlate().wells[S.ui.cur]?.n || ''); return; }
+  if (ed) { if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); endEdit(true, k === 'ArrowUp' ? 'up' : 'down'); } return; }
+  const arrows = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+  if (arrows[k]) { e.preventDefault(); moveCur(arrows[k], e.shiftKey); return; }
+  if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); clearSel(false); return; }
+  if (mod && (k === 'z' || k === 'Z')) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && (k === 'y' || k === 'Y')) { e.preventDefault(); redo(); return; }
+  if (mod && (k === 'a' || k === 'A')) { e.preventDefault(); setSel(ALL, S.ui.cur); S.ui.anchor = 'A1'; updateSel(true); return; }
+});
+gi.addEventListener('copy', e => { if (S.ui.editing) return; e.preventDefault(); e.clipboardData.setData('text/plain', selTSV()); toast(Lf('{0}칸 복사', S.ui.sel.size)); });
+gi.addEventListener('cut', e => { if (S.ui.editing) return; e.preventDefault(); e.clipboardData.setData('text/plain', selTSV()); clearSel(false); });
+gi.addEventListener('paste', e => { if (S.ui.editing) return; e.preventDefault(); pasteText(e.clipboardData.getData('text/plain')); });
+
+function selTSV() {
+  const ids = [...S.ui.sel]; if (!ids.length) return '';
+  const ps = ids.map(parseWid), r0 = Math.min(...ps.map(p => p.r)), r1 = Math.max(...ps.map(p => p.r)), c0 = Math.min(...ps.map(p => p.c)), c1 = Math.max(...ps.map(p => p.c));
+  const p = curPlate(), lines = [];
+  // 떨어진 칸을 골랐으면 사이 빈칸 없이 세로 순서 목록으로 복사한다
+  if ((r1 - r0 + 1) * (c1 - c0 + 1) !== ids.length) return selOrdered('col').map(id => p.wells[id]?.n || '').join('\n');
+  for (let r = r0; r <= r1; r++) { const a = []; for (let c = c0; c <= c1; c++) a.push(p.wells[WID(r, c)]?.n || ''); lines.push(a.join('\t')); }
+  return lines.join('\n');
+}
+function pasteText(txt) {
+  if (!txt || !S.ui.cur) return;
+  txt = txt.replace(/\r\n?/g, '\n'); if (txt.endsWith('\n')) txt = txt.slice(0, -1);
+  const rows = txt.split('\n').map(l => l.split('\t').map(s => s.trim()));
+  const sel = selOrdered('col'); let count = 0, lost = 0;
+  commit(sh => {
+    const P = sh.plates[S.ui.pi];
+    const put = (id, v) => { setWell(P, id, { n: v }); count++; };
+    if (rows.length === 1 && rows[0].length === 1) { for (const id of sel) put(id, rows[0][0]); return; }
+    if (rows.every(r => r.length === 1)) {
+      const vals = rows.map(r => r[0]);
+      if (sel.length > 1) { sel.forEach((id, i) => { if (i < vals.length) put(id, vals[i]); }); lost = Math.max(0, vals.length - sel.length); return; }
+      const st = ALL.indexOf(S.ui.cur); vals.forEach((v, i) => { const id = ALL[st + i]; if (id) put(id, v); else lost++; }); return;
+    }
+    const ps = sel.map(parseWid), r0 = Math.min(...ps.map(p => p.r)), c0 = Math.min(...ps.map(p => p.c));
+    rows.forEach((row, i) => row.forEach((v, j) => { const r = r0 + i, c = c0 + j; if (r < 8 && c < NC) put(WID(r, c), v); else lost++; }));
+  }, 'grid');
+  toast(Lf('{0}칸에 붙여 넣음', count) + (lost ? Lf(' · plate 밖이라 {0}개는 못 넣음', lost) : ''));
+}
+function clearSel(all) {
+  const ids = [...S.ui.sel]; if (!ids.length) return;
+  commit(sh => { const P = sh.plates[S.ui.pi]; for (const id of ids) { if (all) { delete P.wells[id]; delete P.done[id]; } else setWell(P, id, { n: '' }); } }, 'grid');
+}
+function applyToSel(patch) {
+  const ids = [...S.ui.sel]; if (!ids.length) return;
+  commit(sh => { const P = sh.plates[S.ui.pi]; for (const id of ids) setWell(P, id, patch); }, 'grid');
+}
+
+// ---------------- 마우스 · 터치로 고르기
+const platesEl = $('#plates');
+platesEl.addEventListener('mousedown', e => { if (e.target.closest('table.pl') && !(e.target === gi && S.ui.editing)) e.preventDefault(); });
+platesEl.addEventListener('pointerdown', e => {
+  const tbl = e.target.closest('table.pl'); if (!tbl || e.button !== 0) return;
+  if (e.target === gi && S.ui.editing) return;
+  const cell = e.target.closest('td.w'), th = e.target.closest('th'); if (!cell && !th) return;
+  const pi = +tbl.dataset.pi; S.ui.ptr = e.pointerType;
+  if (S.ui.editing) endEdit(true);
+  if (pi !== S.ui.pi) { S.ui.pi = pi; S.ui.sel = new Set(); S.ui.cur = S.ui.anchor = null; }
+  if (S.ui.mode === 'check') return checkToggle(pi, cell, th);
+  const touchRange = e.pointerType === 'touch' && S.ui.range && S.ui.anchor;
+  if (cell) {
+    const id = cell.dataset.w, pos = parseWid(id);
+    if ((e.shiftKey || touchRange) && S.ui.anchor) { S.ui.sel = new Set(rectIds(parseWid(S.ui.anchor), pos)); S.ui.cur = S.ui.anchor; }
+    else if (e.ctrlKey || e.metaKey) {
+      if (S.ui.sel.has(id) && S.ui.sel.size > 1) { S.ui.sel.delete(id); if (S.ui.cur === id || !S.ui.sel.has(S.ui.cur)) S.ui.cur = selOrdered('col')[0]; if (!S.ui.sel.has(S.ui.anchor)) S.ui.anchor = S.ui.cur; }
+      else { S.ui.sel.add(id); S.ui.cur = S.ui.anchor = id; }
+    }
+    else { setSel([id]); if (e.pointerType !== 'touch') S.ui.drag = { pi, last: id }; }
+  } else {
+    let ids;
+    if (th.dataset.c != null) { const c = +th.dataset.c, a = e.shiftKey && S.ui.anchor ? parseWid(S.ui.anchor).c : c; ids = rectIds({ r: 0, c: a }, { r: 7, c }); if (e.pointerType !== 'touch') S.ui.drag = { pi, hdr: 'c', from: a }; }
+    else if (th.dataset.r != null) { const r = +th.dataset.r, a = e.shiftKey && S.ui.anchor ? parseWid(S.ui.anchor).r : r; ids = rectIds({ r: a, c: 0 }, { r, c: NC - 1 }); if (e.pointerType !== 'touch') S.ui.drag = { pi, hdr: 'r', from: a }; }
+    else ids = ALL;
+    S.ui.sel = new Set(ids); if (!e.shiftKey || !S.ui.anchor) { S.ui.cur = S.ui.anchor = ids[0]; }
+  }
+  updateSel(true);
+});
+document.addEventListener('pointermove', e => {
+  const d = S.ui.drag; if (!d) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY); const tbl = el?.closest('table.pl');
+  if (!tbl || +tbl.dataset.pi !== d.pi) return;
+  if (d.hdr) {
+    const th = el.closest('th'), cell = el.closest('td.w');
+    const v = d.hdr === 'c' ? (th?.dataset.c ?? (cell ? parseWid(cell.dataset.w).c : null)) : (th?.dataset.r ?? (cell ? parseWid(cell.dataset.w).r : null));
+    if (v == null || +v === d.last) return; d.last = +v;
+    S.ui.sel = new Set(d.hdr === 'c' ? rectIds({ r: 0, c: d.from }, { r: 7, c: +v }) : rectIds({ r: d.from, c: 0 }, { r: +v, c: NC - 1 }));
+    return updateSel(true);
+  }
+  const cell = el.closest('td.w'); if (!cell || cell.dataset.w === d.last) return;
+  d.last = cell.dataset.w; S.ui.sel = new Set(rectIds(parseWid(S.ui.anchor), parseWid(d.last))); updateSel(true);
+});
+document.addEventListener('pointerup', () => { if (S.ui.drag) { S.ui.drag = null; placeGi(true); } });
+platesEl.addEventListener('dblclick', e => {
+  const cell = e.target.closest('table.pl td.w'); if (!cell || S.ui.mode === 'check') return;
+  if (!S.ui.editing) { startEdit(curPlate().wells[S.ui.cur]?.n || ''); gi.focus(); }
+});
+function checkToggle(pi, cell, th) {
+  const p = S.sheet.plates[pi];
+  let ids = cell ? [cell.dataset.w] : th.dataset.c != null ? rectIds({ r: 0, c: +th.dataset.c }, { r: 7, c: +th.dataset.c }) : th.dataset.r != null ? rectIds({ r: +th.dataset.r, c: 0 }, { r: +th.dataset.r, c: NC - 1 }) : ALL;
+  ids = ids.filter(id => isFilled(p.wells[id])); if (!ids.length) return;
+  const on = !ids.every(id => p.done[id]);
+  commit(sh => { const P = sh.plates[pi]; for (const id of ids) { if (on) P.done[id] = 1; else delete P.done[id]; } }, 'grid');
+}
+
+// ---------------- 오른쪽 패널
+const sOrder = () => $('#sOrder').value;
+function renderPanel() {
+  const p = curPlate(), ids = selOrdered('col'), n = ids.length;
+  $('#selInfo').textContent = n ? Lf('{0} · {1} · {2}칸', p.name, selLabel(ids), n) : L('칸을 누르거나 드래그해서 고르세요');
+  $('#selEdit').classList.toggle('off', !n);
+  const ws = ids.map(id => p.wells[id] || {});
+  const same = k => { const v = new Set(ws.map(w => w[k] || '')); return v.size === 1 ? [...v][0] : null; };
+  const nm = same('n');
+  if (document.activeElement !== $('#fName')) { $('#fName').value = nm ?? ''; $('#fName').placeholder = L(!n ? '이름' : nm === null ? '(여러 값) 쓰면 모두 바뀜' : n > 1 ? '고른 칸 모두 같은 이름' : '이름'); }
+  const t = same('t'); $$('#fType button').forEach(b => b.classList.toggle('on', n > 0 && t !== null && (t || 'Unknown') === b.dataset.t));
+  const c = same('c'); $$('#fColor button').forEach(b => b.classList.toggle('on', n > 0 && c !== null && c === b.dataset.c));
+  for (const k of ['d2', 'd3', 'd4']) { const el = $('#fD' + k[1]); if (document.activeElement !== el) { const v = same(k); el.value = v ?? ''; el.placeholder = (n && v === null ? L('(여러 값) ') : '') + 'Sample description ' + k[1]; } }
+  $('#mCheck').checked = S.ui.mode === 'check';
+  renderPreview();
+}
+function seriesOpts() {
+  return { pre: $('#sPre').value, start: Math.round(num($('#sStart').value, 1)), pad: +$('#sPad').value || 1, suf: $('#sSuf').value,
+    vars: $('#sVar').value.split(',').map(s => s.trim()).filter(Boolean), rep: Math.max(1, Math.round(num($('#sRep').value, 1))) };
+}
+function seriesNames(o, count) {
+  const out = [], vs = o.vars.length ? o.vars : [''];
+  for (let k = o.start; out.length < count && k < o.start + 10000; k++) {
+    const base = o.pre + String(k).padStart(o.pad, '0') + o.suf;
+    for (const v of vs) for (let j = 0; j < o.rep; j++) out.push(base + v);
+  }
+  return out.slice(0, count);
+}
+function renderPreview() {
+  const o = seriesOpts(), n = S.ui.sel.size, show = seriesNames(o, Math.max(1, Math.min(n || 4, 4)));
+  let t = show.join(', ');
+  if (n > 4) t += ` … ${seriesNames(o, n)[n - 1]}`;
+  $('#sPrev').textContent = n ? Lf('{0}칸: {1}', n, t) : Lf('예: {0} …', t);
+}
+function savePrefs() {
+  S.lib.prefs = { pre: $('#sPre').value, start: $('#sStart').value, pad: $('#sPad').value, suf: $('#sSuf').value, vars: $('#sVar').value, rep: $('#sRep').value, order: sOrder() };
+  clearTimeout(saveTimer); saveTimer = setTimeout(saveLibNow, 350);
+}
+function loadPrefs() {
+  const p = S.lib.prefs || {};
+  $('#sPre').value = p.pre ?? 'S'; $('#sStart').value = p.start ?? 1; $('#sPad').value = p.pad ?? '1'; $('#sSuf').value = p.suf ?? '';
+  $('#sVar').value = p.vars ?? ''; $('#sRep').value = p.rep ?? 1; $('#sOrder').value = p.order ?? 'col';
+}
+function renderColors() { $('#fColor').innerHTML = Object.keys(COLOR_NAMES).map(k => `<button data-c="${k}" title="${L(COLOR_NAMES[k])}" style="${k ? `background:${COLORS[k]}` : ''}">${k ? '' : L('자동')}</button>`).join(''); }
+renderColors();
+$('#fColor').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyToSel({ c: b.dataset.c }); });
+$('#fType').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyToSel({ t: b.dataset.t }); });
+const applyName = () => { applyToSel({ n: $('#fName').value.trim() }); $('#fName').blur(); placeGi(true); };
+$('#fNameApply').addEventListener('click', applyName);
+$('#fName').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); applyName(); } });
+for (const k of ['2', '3', '4']) $('#fD' + k).addEventListener('change', e => applyToSel({ ['d' + k]: e.target.value.trim() }));
+$('#fClear').addEventListener('click', () => clearSel(true));
+['sPre', 'sStart', 'sPad', 'sSuf', 'sVar', 'sRep', 'sOrder'].forEach(id => $('#' + id).addEventListener('input', () => { renderPreview(); savePrefs(); }));
+$('#sApply').addEventListener('click', () => {
+  const ids = selOrdered(sOrder()); if (!ids.length) return toast(L('먼저 채울 칸을 고르세요'));
+  const names = seriesNames(seriesOpts(), ids.length);
+  commit(sh => { const P = sh.plates[S.ui.pi]; ids.forEach((id, i) => setWell(P, id, { n: names[i] })); }, 'grid');
+  toast(Lf('{0}칸 채움: {1} … {2}', ids.length, names[0], names[names.length - 1]));
+});
+$('#mCheck').addEventListener('change', e => { S.ui.mode = e.target.checked ? 'check' : 'edit'; document.body.classList.toggle('checkmode', e.target.checked); if (S.ui.editing) endEdit(true); updateSel(false); });
+$('#mRange').addEventListener('change', e => { S.ui.range = e.target.checked; });
+$('#pToggle').addEventListener('click', () => { const m = $('#panel').classList.toggle('min'); document.body.classList.toggle('pmin', m); $('#pToggle').textContent = L(m ? '펴기' : '접기'); });
+$('#mClearDone').addEventListener('click', () => { const p = curPlate(); if (!Object.keys(p.done).length) return toast(L('체크한 well이 없습니다')); commit(sh => { sh.plates[S.ui.pi].done = {}; }, 'grid'); });
+
+// ---------------- 입력 칸 묶기 (제목·메모·plate 이름·조성·QX 설정)
+const BOUND = ['sf', 'pf', 'pf2', 'q', 'qt', 'b', 'r', 'rr'];
+const isBound = t => t && t.dataset && BOUND.some(k => k in t.dataset);
+function applyBound(t) {
+  const sh = S.sheet, d = t.dataset, v = t.type === 'checkbox' ? t.checked : t.value;
+  const p = sh.plates[+t.closest('[data-pi]')?.dataset.pi];
+  const numOrBlank = x => x === '' ? '' : num(x, 0);
+  if ('sf' in d) sh[d.sf] = v;
+  else if ('pf2' in d) sh.print[d.pf2] = d.pf2 === 'perPage' ? +v : v;
+  else if ('pf' in d) p[d.pf] = v;
+  else if ('q' in d) p.qx[d.q] = v;
+  else if ('qt' in d) { const [i, k] = d.qt.split('.'); p.qx.targets[+i][k] = v; }
+  else if ('b' in d) { const [i, k] = d.b.split('.'); p.batches[+i][k] = numOrBlank(v); }
+  else if ('r' in d) sh.recipe[d.r] = numOrBlank(v);
+  else if ('rr' in d) {
+    const [i, k] = d.rr.split('.'), row = sh.recipe.rows[+i];
+    if (k === 'auto') { if (v) { sh.recipe.rows.forEach(x => { if (x.auto) { x.auto = false; x.ul = Math.round(recipeCalc(sh.recipe).water * 100) / 100; } }); row.auto = true; row.ul = null; } else { row.ul = Math.round(recipeCalc(sh.recipe).water * 100) / 100; row.auto = false; } }
+    else if (k === 'hl') row.hl = v; else if (k === 'ul') row.ul = numOrBlank(v);
+    else { row.name = v; if (row.tg != null && !(PP_RE[row.k] && PP_RE[row.k].test(v))) { delete row.tg; delete row.k; } } // 이름을 다른 성분으로 바꾸면 primer·probe 표시를 뗀다
+  }
+}
+document.addEventListener('focusin', e => { if (isBound(e.target)) S.snap = JSON.stringify(S.sheet); });
+document.addEventListener('input', e => { const t = e.target; if (!isBound(t) || t.type === 'checkbox') return; applyBound(t); S.ui.typedEl = t; touch(); refreshDerived(); });
+document.addEventListener('change', e => {
+  const t = e.target; if (!isBound(t)) return;
+  const before = S.snap ?? JSON.stringify(S.sheet), typed = S.ui.typedEl === t; S.ui.typedEl = null;
+  applyBound(t); const after = JSON.stringify(S.sheet);
+  if (before !== after) { S.undo.push(before); S.redo.length = 0; } S.snap = after;
+  if (!typed && before !== after) touch(); // 입력하면서 이미 저장했으면 같은 내용을 다시 쓰지 않는다
+  if (t.dataset.rr?.endsWith('.auto')) $('#recipeWrap').innerHTML = recipeHTML();
+  refreshDerived();
+});
+document.addEventListener('toggle', e => { const d = e.target; if (d.matches?.('details.qx')) S.ui.qxOpen[d.dataset.qxid] = d.open; }, true);
+
+// ---------------- 버튼
+// 파일 저장: 보통 브라우저에서는 바로 내려받고, 아티팩트 안에서는 downloads 기능을 쓴다. 둘 다 안 되면 복사 창을 띄운다
+async function saveFile(name, text, type) {
+  if (!IN_FRAME) {
+    const blob = new Blob([text], { type }); const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    return true;
+  }
+  if (DL === undefined) DL = (await claudeUse('downloads', 4000)) ?? undefined;
+  if (DL) {
+    try { await DL.save({ filename: name, data: text }); return true; }
+    catch (e) {
+      const c = e && e.code;
+      if (c === 'declined') return false;
+      if (c === 'rate_limited') { toast(L('저장 창이 이미 떠 있습니다. 잠시 후 다시 눌러 주세요')); return false; }
+      if (c === 'host_unavailable') { toast(L('이 앱에서는 파일을 저장할 수 없습니다. 컴퓨터 브라우저에서 여세요'), 5000); return false; }
+    }
+  }
+  showText(name, text); return false;
+}
+function showText(name, text) {
+  const d = $('#askDlg');
+  d.innerHTML = `<p><b>${L('이 화면에서는 파일을 바로 저장할 수 없습니다.')}</b>\n${Lf('아래 내용을 복사해 메모장에 붙여 넣고 ‘{0}’ 이름으로 저장하세요.', esc(name))}</p><textarea readonly></textarea><div class="row"><button data-x="copy" class="primary">${L('복사')}</button><button data-x="close">${L('닫기')}</button></div>`;
+  const ta = $('textarea', d); ta.value = text;
+  d.oncancel = null;
+  d.onclick = async e => {
+    const b = e.target.closest('button[data-x]'); if (!b) return;
+    if (b.dataset.x === 'close') return d.close();
+    try { await navigator.clipboard.writeText(text); toast(L('복사했습니다')); } catch (err) { ta.focus(); ta.select(); toast(L('Ctrl+C를 눌러 복사하세요')); }
+  };
+  d.showModal(); ta.scrollTop = 0;
+}
+// confirm() 대신 쓰는 확인 창 (아티팩트 안에서는 confirm이 막혀 있다)
+function ask(msg, ok) {
+  return new Promise(res => {
+    const d = $('#askDlg');
+    d.innerHTML = `<p>${esc(msg)}</p><div class="row"><button data-x="no">${L('취소')}</button><button data-x="ok" class="danger">${esc(ok)}</button></div>`;
+    d.oncancel = () => res(false);
+    d.onclick = e => { const b = e.target.closest('button[data-x]'); if (!b) return; d.close(); res(b.dataset.x === 'ok'); };
+    d.showModal(); $('button[data-x="no"]', d).focus();
+  });
+}
+// 아티팩트 안에서는 인쇄 창이 막혀 있어, 인쇄 모양만 담은 파일을 저장해 열게 한다
+function printDoc() {
+  const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+  const title = (S.sheet.title || 'plate') + (S.sheet.date ? ' ' + S.sheet.date : '');
+  return `<!doctype html><html lang="${LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title>
+<style>:root { --font: ${v('--font')}; --muted: ${v('--muted')}; --red: ${v('--red')}; }
+@page { size: A4 landscape; margin: 8mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; } body { background: #e4e6e8; font-family: var(--font); word-break: keep-all; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.bar { position: sticky; top: 0; display: flex; gap: 12px; align-items: center; justify-content: center; padding: 10px; background: #fff; border-bottom: 1px solid #ccc; font-size: 14px; }
+.bar button { font: inherit; padding: 6px 14px; border-radius: 7px; border: 1px solid #1f7a4d; background: #1f7a4d; color: #fff; cursor: pointer; }
+@media screen { .pp { box-sizing: border-box; width: 297mm; min-height: 210mm; padding: 8mm; margin: 10mm auto; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, .15); } }
+@media print { .bar { display: none; } body { background: #fff; } }
+${$('#printcss').textContent}</style></head><body>
+<div class="bar"><span>${L('A4 가로로 인쇄합니다')}</span><button onclick="print()">${L('인쇄')}</button></div>
+<div id="print">${$('#print').innerHTML}</div>
+<script>addEventListener('load', function () { setTimeout(function () { print(); }, 400); });<\/script>
+</body></html>`;
+}
+const safeName = s => (s || 'plate').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'plate';
+const ACT = {
+  lib: openLib,
+  new: () => { addDoc(newSheet()); toast(L('새 양식을 만들었습니다')); },
+  copydoc: () => {
+    const sh = JSON.parse(JSON.stringify(S.sheet)); sh.title = (sh.title || L('양식')) + L(' 사본'); sh.date = today();
+    sh.plates.forEach(p => { p.id = uid(); p.done = {}; }); addDoc(sh); toast(L('복제했습니다. 이 사본을 고치면 원래 양식은 그대로 남습니다'));
+  },
+  undo, redo,
+  export: () => saveFile(`${safeName(S.sheet.title)}.plate.json`, JSON.stringify({ app: 'ddpcr-plate', v: 1, sheet: S.sheet }, null, 1), 'application/json'),
+  print: async () => {
+    buildPrint();
+    if (!IN_FRAME) return window.print();
+    if (DL === undefined) DL = (await claudeUse('downloads', 4000)) ?? undefined;
+    if (!DL) { window.print(); return toast(L('인쇄 창이 뜨지 않으면 ‘파일로 저장’한 뒤 이 도구를 브라우저에서 직접 열어 인쇄하세요'), 6000); }
+    if (await saveFile(`${safeName(S.sheet.title)}${L('_인쇄용')}.html`, printDoc(), 'text/html')) toast(L('저장한 파일을 열면 인쇄 창이 뜹니다'), 5000);
+  },
+  lang: () => setLang(LANG === 'ko' ? 'en' : 'ko'),
+  ppsync: async b => {
+    const want = b.dataset.tg.split(',').map(Number), dyes = b.dataset.dye.split(','), labels = {};
+    want.forEach((tg, i) => { labels[tg] = dyes[i]; });
+    const custom = ppDrops(S.sheet.recipe, want, labels).filter(x => !ppIsDefault(x));
+    if (custom.length && !(await ask(Lf('맞추면 직접 고친 줄 {0}도 빠집니다. 되돌리기로 살릴 수 있습니다.', custom.map(x => `‘${x.name}’`).join(', ')), L('맞추기')))) return;
+    commit(sh => syncPP(sh.recipe, want, labels));
+    toast(Lf('반응 조성을 표적 {0}개에 맞췄습니다', want.length), 3500);
+  },
+  addplate: () => { commit(sh => sh.plates.push(newPlate(sh.plates.length + 1))); S.ui.pi = S.sheet.plates.length - 1; setSel(['A1']); updateSel(false); $(`#plates section[data-pi="${S.ui.pi}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+  dup: (b, pi) => { commit(sh => { const c = JSON.parse(JSON.stringify(sh.plates[pi])); c.id = uid(); c.name = c.name + L(' 사본'); c.done = {}; sh.plates.splice(pi + 1, 0, c); }); },
+  up: (b, pi) => { if (pi > 0) commit(sh => { const [p] = sh.plates.splice(pi, 1); sh.plates.splice(pi - 1, 0, p); }); },
+  down: (b, pi) => { if (pi < S.sheet.plates.length - 1) commit(sh => { const [p] = sh.plates.splice(pi, 1); sh.plates.splice(pi + 1, 0, p); }); },
+  del: async (b, pi) => {
+    const p = S.sheet.plates[pi];
+    if (S.sheet.plates.length === 1) return toast(L('plate가 하나뿐이라 지울 수 없습니다'));
+    if (filledIds(p).length && !(await ask(Lf('{0}을(를) 지울까요? 되돌리기로 살릴 수 있습니다.', p.name), L('지우기')))) return;
+    const i = S.sheet.plates.findIndex(x => x.id === p.id);
+    if (i >= 0 && S.sheet.plates.length > 1) commit(sh => sh.plates.splice(i, 1));
+  },
+  csv: (b, pi) => exportCSV(S.sheet.plates[pi]),
+  bsplit: (b, pi) => { const N = filledIds(S.sheet.plates[pi]).length; commit(sh => { sh.plates[pi].batches = [{ n: Math.max(1, Math.ceil(N / 2)), k: 2 }]; }); },
+  badd: (b, pi) => commit(sh => { const p = sh.plates[pi]; if (!p.batches || !p.batches.length) p.batches = [{ n: filledIds(p).length || 1, k: 1 }]; else p.batches.push({ n: 1, k: 1 }); }),
+  bdel: (b, pi) => commit(sh => { sh.plates[pi].batches.splice(+b.dataset.i, 1); if (!sh.plates[pi].batches.length) sh.plates[pi].batches = null; }),
+  bauto: (b, pi) => commit(sh => { sh.plates[pi].batches = null; }),
+  radd: () => commit(sh => { const i = sh.recipe.rows.findIndex(x => x.auto); sh.recipe.rows.splice(i < 0 ? sh.recipe.rows.length : i, 0, { name: '', ul: 0, hl: false }); }),
+  rdel: b => commit(sh => sh.recipe.rows.splice(+b.dataset.i, 1)),
+  lopen: b => { $('#libDlg').close(); openDoc(b.dataset.id); },
+  ldup: b => { const sh = JSON.parse(JSON.stringify(S.lib.docs[b.dataset.id].sheet)); sh.title = (sh.title || L('양식')) + L(' 사본'); sh.date = today(); sh.plates.forEach(p => { p.id = uid(); p.done = {}; }); $('#libDlg').close(); addDoc(sh); },
+  ldel: async b => {
+    const id = b.dataset.id, d = S.lib.docs[id]; if (!d) return;
+    if (!(await ask(Lf('‘{0}’ 양식을 지울까요?', d.sheet.title || L('이름 없음')) + '\n' + L(CL.ready ? '계정과 이 브라우저에서 지워지고 되돌릴 수 없습니다.' : '이 브라우저에서 지워지고 되돌릴 수 없습니다.'), L('지우기'))) || !S.lib.docs[id]) return;
+    delete S.lib.docs[id]; S.lib.deleted[id] = Date.now(); CL.mine.add(id); CL.dirty.delete(id); if (CL.col) CL.queue.add(id);
+    if (!Object.keys(S.lib.docs).length) Object.assign(S.lib.docs, freshLib().docs);
+    if (id === S.lib.cur || !S.lib.docs[S.lib.cur]) openDoc(Object.keys(S.lib.docs)[0]); else saveLibNow();
+    openLib(); cloudFlush();
+  },
+  lclose: () => $('#libDlg').close(),
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; const sec = b.closest('[data-pi]'); ACT[b.dataset.act]?.(b, sec ? +sec.dataset.pi : null, e); });
+document.addEventListener('keydown', e => {
+  if (e.target === gi || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+  else if (mod && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); redo(); }
+});
+$('#fileIn').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const j = JSON.parse(rd.result), sh = j && j.sheet ? j.sheet : j;
+      if (!sh || !Array.isArray(sh.plates) || !sh.plates.length) throw new Error(L('plate 정보가 없습니다'));
+      const clean = migrate(sh); // 검사를 통과한 것만 등록한다
+      addDoc(clean); toast(Lf('‘{0}’을(를) 열었습니다', clean.title || f.name));
+    }
+    catch (err) { toast(Lf('이 파일을 열 수 없습니다: {0}', err.message), 5000); }
+  };
+  rd.readAsText(f, 'utf-8'); e.target.value = '';
+});
+function openLib() {
+  const docs = Object.entries(S.lib.docs).sort((a, b) => (b[1].updated || 0) - (a[1].updated || 0));
+  const when = t => { const d = new Date(t || 0); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  $('#libDlg').innerHTML = `<div class="row" style="justify-content:space-between"><b>${L('양식 목록')}</b><button data-act="lclose">${L('닫기')}</button></div>
+    <p class="hint" style="margin:6px 0 0">${L(CL.ready ? 'Claude 계정에 저장된 양식입니다. 다른 기기에서 열어도 같은 목록이 보입니다.' : '이 브라우저에 저장된 양식입니다.')}<br>${L('자주 쓰는 배치는 양식으로 남겨 두고, 실험하는 날에는 ‘복제’한 사본을 고쳐서 씁니다.')}</p>
+    <ul class="libl">${docs.map(([id, d]) => `<li class="${id === S.lib.cur ? 'cur' : ''}"><div class="nm"><b>${esc(d.sheet.title || L('이름 없음'))}</b><span>${esc(Lf('plate {0}개 · {1} · 고친 때 {2}', d.sheet.plates?.length || 0, d.sheet.date || '', when(d.updated)))}</span></div>
+      <button data-act="lopen" data-id="${id}">${L(id === S.lib.cur ? '열려 있음' : '열기')}</button><button data-act="ldup" data-id="${id}">${L('복제')}</button><button data-act="ldel" data-id="${id}" class="danger">${L('지우기')}</button></li>`).join('')}</ul>`;
+  if (!$('#libDlg').open) $('#libDlg').showModal();
+}
+
+// ---------------- QX Manager CSV
+const CSV_HEAD = ['Well', 'Perform Droplet Reading', 'ExperimentType', 'Sample description 1', 'Sample description 2', 'Sample description 3', 'Sample description 4', 'SampleType', 'SupermixName', 'AssayType', 'TargetName', 'TargetType', 'Signal Ch1', 'Signal Ch2', 'Reference Copies', 'Well Notes', 'Plot?', 'RdqConversionFactor'];
+const csvCell = v => { v = String(v ?? ''); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+function usDate(d) {
+  const h = d.getHours(), h12 = h % 12 || 12, p2 = x => String(x).padStart(2, '0');
+  return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()} ${h12}:${p2(d.getMinutes())}:${p2(d.getSeconds())} ${h < 12 ? 'AM' : 'PM'}`;
+}
+function qxCSV(p) {
+  const W = CSV_HEAD.length, pad = a => { const r = a.slice(); while (r.length < W) r.push(''); return r; };
+  const lines = [pad(['ddplate - DO NOT MODIFY THIS LINE', 'Version=1', 'ApplicationName=QX Manager Standard Edition', 'ApplicationVersion=2.4.0.70', 'ApplicationEdition=ResearchEmbedded', 'User=QX User', 'CreatedDate=' + usDate(new Date())]),
+    pad([]), pad(['PlateSize=GCR96']), pad(['PlateNotes=']), CSV_HEAD];
+  const tg = qxTargets(p);
+  for (const id of filledIds(p)) {
+    const w = p.wells[id];
+    for (const t of tg) lines.push([qxWell(id), 'Yes', 'Direct Quantification', w.n || '', w.d2 || '', w.d3 || '', w.d4 || '', w.t || 'Unknown', p.qx.supermix, 'Single Target per Channel', t.name, t.type, t.ch1, t.ch2, '', '', 'TRUE', '']);
+  }
+  return lines.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
+function exportCSV(p) {
+  const ids = filledIds(p);
+  if (!ids.length) return toast(L('채운 well이 없습니다'));
+  if (!qxTargets(p).length) return toast(L('QX Manager 설정에서 Ch1이나 Ch2 색을 하나 이상 고르세요'));
+  const warn = [];
+  if (p.qx.targets.some(t => t.dye !== 'None' && !(t.name || '').trim())) warn.push(L('Target 이름이 비어 있어 1, 2로 넣었습니다'));
+  if (ids.some(id => /[^\x20-\x7E]/.test([p.wells[id].n, p.wells[id].d2, p.wells[id].d3, p.wells[id].d4].join('')))) warn.push(L('한글 이름은 QX Manager에서 깨질 수 있습니다'));
+  saveFile(`${safeName(S.sheet.title)}_${safeName(p.name)}.csv`, qxCSV(p), 'text/csv')
+    .then(ok => { if (ok) toast(Lf('{0}: well {1}개를 CSV로 저장', p.name, ids.length) + (warn.length ? ' · ' + warn.join(' · ') : ''), warn.length ? 5000 : 2600); });
+}
+
+// ---------------- 인쇄
+function buildPrint() {
+  const sh = S.sheet, per = sh.print.perPage === 1 ? 1 : 2, ps = sh.plates; let h = '';
+  for (let i = 0; i < ps.length; i += per) {
+    h += `<div class="pp per${per}"><div class="pt">${esc(sh.title || '')}${sh.date ? `<span>${esc(sh.date)}</span>` : ''}</div>`;
+    for (let j = i; j < Math.min(i + per, ps.length); j++) {
+      const p = ps[j];
+      h += `<div class="ppl"><div class="ppl-h"><b>${esc(p.name)}</b>${sh.print.showQx ? `<span>${esc(qxSummary(p))}</span>` : ''}</div>
+        <div class="ppl-b">${gridHTML(p, j, true)}<div class="pmix">${mixTablesHTML(p, true)}</div></div></div>`;
+    }
+    if (i + per >= ps.length && (sh.notes || '').trim()) h += `<div class="pn">${esc(sh.notes.trim())}</div>`;
+    h += '</div>';
+  }
+  $('#print').innerHTML = h;
+}
+window.addEventListener('beforeprint', buildPrint);
+// 같은 양식을 다른 창(탭)에서도 열어 두었을 때: 그쪽에서 저장한 내용을 받아 온다
+// 양식마다 고친 때를 비교해 합치므로, 두 창에서 서로 다른 양식을 고쳐도 둘 다 남는다
+window.addEventListener('storage', e => {
+  if (!LS_CUR || e.key !== LS_CUR || !e.newValue) return;
+  try {
+    const o = JSON.parse(e.newValue), cur0 = S.lib.cur;
+    if (o && o.docs && mergeLib(o, S.ui.editing || pending ? cur0 : null)) applyLib(cur0, '다른 창에서 고친 내용을 불러왔습니다');
+  } catch (err) { /* 읽을 수 없는 내용이면 무시 */ }
+});
+
+// ---------------- 알림
+let toastTimer = 0;
+function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms); }
+
+// ---------------- 언어 바꾸기: 다시 불러오지 않고 그 자리에서 다시 그린다 (아티팩트 틀 안에서도 같게)
+function renderLangBtn() {
+  const b = $('#langBtn'), en = LANG === 'ko';
+  b.textContent = en ? 'EN' : '한국어'; b.lang = en ? 'en' : 'ko';
+  b.title = en ? 'English' : '한국어로 보기'; b.setAttribute('aria-label', b.title);
+}
+function relabel() {
+  applyStatic(); renderLangBtn(); renderColors();
+  gi.setAttribute('aria-label', L('칸 이름 입력'));
+  $('#saveHelp').textContent = L(CL.ready ? SAVE_HELP_CLOUD : SAVE_HELP_LOCAL);
+  $('#pToggle').textContent = L($('#panel').classList.contains('min') ? '펴기' : '접기');
+  if (DL) $('[data-act="print"]').title = L(PRINT_TITLE_DL);
+}
+function setLang(l) {
+  if (S.ui.editing) endEdit(true);
+  LANG = l;
+  try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* 저장 못 하는 보기: 이번 화면에서만 바꾼다 */ }
+  try { const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', l); history.replaceState(history.state, '', u.href); } } catch (e) { /* 주소를 못 바꾸는 보기 */ }
+  // 손대지 않은 빈 양식의 기본 제목만 고른 말로 바꾼다 (사용자가 적은 제목은 그대로)
+  for (const d of Object.values(S.lib.docs)) if (d.blank && ['새 실험', EN['새 실험']].includes(d.sheet.title)) d.sheet.title = L('새 실험');
+  relabel(); renderAll();
+  if ($('#libDlg').open) openLib();
+}
+
+// ---------------- 시작
+(function init() {
+  collectStatic(); relabel();
+  S.lib = cleanLib(loadLib()) || freshLib(); // 아티팩트 안이면 LS_CUR가 없어 빈 양식으로 시작하고, 계정 확인 뒤 저장본을 연다
+  S.sheet = S.lib.docs[S.lib.cur].sheet;
+  loadPrefs(); saveLibNow();
+  setSel(['A1']); renderAll();
+  if (window.claude) cloudInit(); else if (CLOUD_FIRST) window.addEventListener('load', () => { if (window.claude) cloudInit(); else localOnly(); }, { once: true });
+})();
+</script>
+</body>
+</html>

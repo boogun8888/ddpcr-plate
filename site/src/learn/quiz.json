@@ -1,0 +1,1099 @@
+{
+ "principle": [
+  {
+   "q": "양성 droplet 수를 그대로 분자 수로 쓰지 않고 Poisson 보정을 하는 이유는?",
+   "options": [
+    "음성 droplet도 약하게 빛나서 그만큼 빼야 하기 때문",
+    "증폭 효율이 droplet마다 다르기 때문",
+    "droplet 하나에 분자가 여럿 들 수 있어서",
+    "well마다 읽힌 droplet 수가 달라 그 차이를 맞춰야 하기 때문"
+   ],
+   "answer": 2,
+   "explain": "droplet 하나에 분자가 2개 이상 들어갈 수 있어서다. 그래서 빈 droplet 비율에서 λ = −ln(1 − p)로 droplet당 평균 copy 수를 거꾸로 구한다.",
+   "cite": [
+    "mf:appguide@Ch.3 p.53",
+    "mf:appguide@Ch.3 p.55",
+    "paper:whale2016@Section 1.2 Eq. 1"
+   ]
+  },
+  {
+   "q": "시료 10 µL로 25 µL 반응액을 만들어 돌렸더니 QX Manager 결과가 8 copies/µL였을 때 원래 시료의 농도는?",
+   "options": [
+    "8 copies/µL",
+    "3.2 copies/µL",
+    "200 copies/µL",
+    "20 copies/µL"
+   ],
+   "answer": 3,
+   "explain": "20 copies/µL다. QX Manager 값은 최종 1x 반응액 기준이므로 8 × 25 ÷ 10으로 되돌린다(200은 시료 10 µL에 든 copy 수다).",
+   "cite": [
+    "mf:appguide@Ch.3 p.51",
+    "mf:appguide@Ch.3 p.49"
+   ]
+  },
+  {
+   "q": "판독해 보니 한 well의 droplet이 거의 모두 양성이었을 때 가장 알맞은 조치는?",
+   "options": [
+    "주형을 줄이거나 희석해 다시 실험한다",
+    "threshold를 높여 양성 수를 줄인다",
+    "같은 반응액으로 well을 더 돌려 합친다(merge)",
+    "양성 droplet 수를 그대로 농도로 보고한다"
+   ],
+   "answer": 0,
+   "explain": "주형을 줄여 다시 한다. 포화는 처음 넣은 주형이 너무 많아 생기고, 빈 droplet이 남아야 농도를 계산할 수 있다.",
+   "cite": [
+    "lab:TS@3-16",
+    "mf:appguide@Ch.3 p.54"
+   ]
+  },
+  {
+   "q": "농도 계산에 쓰는 droplet 부피를 실제보다 크게 잡으면 copies/µL는 어떻게 나오나?",
+   "options": [
+    "실제보다 높게 나온다",
+    "실제보다 낮게 나온다",
+    "λ가 그대로이므로 변하지 않는다",
+    "droplet 수가 줄어 No Call이 된다"
+   ],
+   "answer": 1,
+   "explain": "낮게 나온다. 농도는 λ를 droplet 부피로 나눈 값이라 분모가 커지면 작아진다. 그래서 프로그램 판과 계산에 쓰인 부피 값을 함께 기록한다.",
+   "cite": [
+    "paper:kosir2017@Introduction Eq. 1",
+    "paper:dong2015@Introduction Eq. 1",
+    "paper:dmiqe2020@Clin Chem p.1023"
+   ]
+  },
+  {
+   "q": "Jones 등의 분석에서 rain(양성과 음성 사이의 중간 밝기 droplet)이 있는 well을 QuantaSoft 자동 threshold로 그대로 분석했더니 어떻게 됐나?",
+   "options": [
+    "rain이 자동으로 계산에서 빠져 droplet 수만 줄고 농도는 그대로다",
+    "rain이 모두 음성으로 세어져 값이 낮아진다",
+    "threshold를 어디에 긋든 결과는 같다",
+    "rain 대부분이 양성으로 세어져, 특히 저농도에서 값이 흔들린다"
+   ],
+   "answer": 3,
+   "explain": "rain 대부분이 양성으로 세어질 수 있다. Jones 외 분석에서 자동 threshold가 음성 덩어리 가까이 그어졌고, 그 영향은 저농도에서 더 컸다.",
+   "cite": [
+    "paper:jones2014@Results 3.2; Fig 2",
+    "paper:dmiqe2020@Clin Chem p.1022 Rain; p.1023 Fig 5"
+   ]
+  },
+  {
+   "q": "다음 중 ddPCR 대신 qPCR로도 충분한 실험은?",
+   "options": [
+    "표적이 많고(Cq 30 미만) 2배 넘는 차이를 보는 대량 시료 실험",
+    "qPCR에서 Cq가 29 이상으로 늦게 나오는 저농도 16S 정량",
+    "복제수 4와 5처럼 1.25배 차이를 정확히 구분해야 하는 CNV 실험",
+    "야생형 DNA가 아주 많은 배경에서 1% 미만의 드문 변이를 찾는 실험"
+   ],
+   "answer": 0,
+   "explain": "표적이 약 100 copies 이상(Cq 30 미만)이고 2배 이상 차이를 보는 실험은 범위가 넓고 과정이 짧은 qPCR로 충분하다. 저농도(Cq 29 이상), 작은 배수 차이, 희귀 변이는 ddPCR이 낫다.",
+   "cite": [
+    "paper:taylor2017@Abstract; Discussion – Criteria for selecting",
+    "paper:dmiqe2020@Clin Chem p.1019",
+    "paper:sze2014@Discussion (limitations)",
+    "mf:appguide@Ch.4 p.57",
+    "paper:hindson2011@Abstract; Results and Discussion; Fig 3"
+   ]
+  },
+  {
+   "q": "주어진 정보만으로 QX Manager가 반드시 Status를 Check로 표시하는 well은?",
+   "options": [
+    "droplet이 13,000개 읽히고 양성이 3개인 well",
+    "droplet이 12,000개 읽히고 자동 threshold가 그어진 well",
+    "droplet이 8,000개만 읽힌 well",
+    "droplet이 15,000개 읽히고 대부분 음성인 well"
+   ],
+   "answer": 2,
+   "explain": "droplet이 10,000개 미만인 well이다. QX Manager는 이런 well과 자동 분석이 실패한 well의 Status를 Check로 표시하고, threshold를 자동으로 긋지 않는다. 다른 보기는 자동 분석이 성공했는지 알 수 없어 반드시 Check라고 할 수 없다. Check인 well은 그래프를 먼저 눈으로 본다.",
+   "cite": [
+    "mf:qxm@Table 30 p.119",
+    "mf:qxm@p.137",
+    "mf:appguide@Ch.3 p.49"
+   ]
+  },
+  {
+   "q": "QX200 Droplet Generator 카트리지에 넣는 순서와 양으로 맞는 것은?",
+   "options": [
+    "오일 70 µL를 먼저, 시료 20 µL를 나중에",
+    "시료 20 µL를 먼저, 오일 70 µL를 나중에",
+    "시료 22 µL를 먼저, 오일 40 µL를 나중에",
+    "반응액 25 µL 먼저, 오일 70 µL를 나중에"
+   ],
+   "answer": 1,
+   "explain": "시료 20 µL를 먼저, 오일 70 µL를 나중에 넣는다. 반응액을 22–25 µL로 만드는 것은 20 µL를 온전히 옮기기 위해서이고, 40 µL는 droplet을 plate로 옮기는 양이다.",
+   "cite": [
+    "mf:dg-revc@Sec 2.2 p.6–8",
+    "lab:QG@2-2(2)",
+    "mf:appguide@Ch.2 p.17",
+    "mf:dg-revc@Sec 2.3 p.10"
+   ]
+  }
+ ],
+ "design": [
+  {
+   "q": "Probe로 하던 assay를 EvaGreen으로 바꿀 때 함께 바꿔야 하는 것은?",
+   "options": [
+    "droplet 생성 오일만 EvaGreen용으로 바꾸고 buffer control은 그대로 쓴다",
+    "오일·buffer control·supermix 설정을 모두 EvaGreen용으로",
+    "오일만 EvaGreen용으로 바꾸고, 프로그램의 supermix 선택은 판독 뒤에 고친다",
+    "시약만 바꾸고 오일과 설정은 그대로 둔다"
+   ],
+   "answer": 1,
+   "explain": "세 가지를 모두 맞춘다. 오일과 buffer control은 화학별로 따로 있고, supermix 선택은 판독 뒤에 바꿀 수 없어 틀리면 농도와 threshold가 어긋난다.",
+   "cite": [
+    "mf:dg-revc@Table 1.2 p.3",
+    "mf:appguide@Appendix A p.126",
+    "mf:qxm@p.206",
+    "lab:TS@3-7"
+   ]
+  },
+  {
+   "q": "QX200 ddPCR EvaGreen Supermix로 새 assay를 시작할 때 primer 농도는 얼마로 두나?",
+   "options": [
+    "forward·reverse 각 900 nM (Probe 반응과 같게)",
+    "primer 900 nM, probe 250 nM (Probe 반응 기본값)",
+    "forward·reverse 각 100–250 nM",
+    "qPCR에서 쓰던 농도 그대로 (따로 맞출 필요 없음)"
+   ],
+   "answer": 2,
+   "explain": "각 100–250 nM이다. 900 nM은 Probe supermix의 시작값이고, EvaGreen에 900 nM을 넣으면 음성 droplet까지 밝아진다.",
+   "cite": [
+    "mf:eg-insert@Table 1",
+    "mf:appguide@Ch.10 p.120",
+    "mf:appguide@Ch.10 p.115"
+   ]
+  },
+  {
+   "q": "시료에 표적이 얼마나 있는지 짐작할 수 없을 때 첫 실험은 어떻게 짜나?",
+   "options": [
+    "예상 구간 위아래로 10배 희석 4단계를 돌린다",
+    "원액 하나만 돌려 보고 포화되면 그때 희석해서 다시 한다",
+    "검출이 잘 되도록 주형을 무게 상한까지 최대한 넣는다",
+    "같은 원액을 well 여러 개에 나눠 넣고 합친다"
+   ],
+   "answer": 0,
+   "explain": "10배 희석 4단계를 돌린다. 그러면 그중 하나는 권장 dynamic range(20 µL 반응당 1–120,000 copies)에 들어온다. 절대 정량에서는 그중 최종 5,000 copies/µL 이하인 지점을 쓴다.",
+   "cite": [
+    "mf:appguide@Ch.2 p.16",
+    "mf:appguide@Ch.3 pp.49–50"
+   ]
+  },
+  {
+   "q": "gDNA를 제한효소로 자른 뒤 돌렸더니 양성 droplet이 하나도 없었을 때 먼저 의심할 것은?",
+   "options": [
+    "읽힌 droplet 수가 모자랐다",
+    "자른 DNA를 너무 진하게 넣었다",
+    "효소가 methylation에 민감해 DNA가 덜 잘렸다",
+    "효소가 표적 산물 안을 잘랐다"
+   ],
+   "answer": 3,
+   "explain": "효소가 표적 안을 잘랐을 수 있다. 다른 효소로 자른 DNA와 자르지 않은 DNA를 같이 돌려 비교하고, 효소는 처음부터 표적과 기준 산물 안을 자르지 않는 것으로 고른다.",
+   "cite": [
+    "mf:appguide@Ch.10 p.115",
+    "lab:TS@3-8",
+    "mf:appguide@Ch.2 p.16",
+    "mf:appguide@Ch.4 p.62"
+   ]
+  },
+  {
+   "q": "E. coli에서 plasmid 유전자가 242 copies/µL, 염색체당 1 copy인 염색체 유전자가 12 copies/µL로 나왔을 때 염색체당 plasmid copy 수는?",
+   "options": [
+    "약 10",
+    "약 20",
+    "약 40"
+   ],
+   "answer": 1,
+   "explain": "약 20이다. CN = (A ÷ B) × N_B에 넣으면 242 ÷ 12 × 1이다. 기준 유전자가 염색체당 1 copy이므로 사람 gDNA처럼 2를 곱하지 않는다.",
+   "cite": [
+    "mf:appguide@Ch.4 p.59",
+    "paper:plotka2017@Results, Single colour multiplex ddPCR"
+   ]
+  },
+  {
+   "q": "세균 16S rRNA 유전자를 Supermix for Probes로 잴 때 물 NTC에서도 양성 droplet이 조금 나오면 어떻게 다루나?",
+   "options": [
+    "NTC와 표적 없는 DNA 음성 시료를 여러 번 돌려 배경(LoB)을 정한다",
+    "NTC는 늘 0이어야 하므로 이 assay는 버리고 primer부터 새로 설계한다",
+    "NTC 값은 무시하고 시료 값만 보고한다",
+    "threshold를 NTC 양성 droplet 위로 올려 0으로 맞춘다"
+   ],
+   "answer": 0,
+   "explain": "NTC와 표적이 없는 DNA로 만든 음성 시료를 여러 번 돌려 배경(LoB)을 정한다. Huang 등은 물 NTC와 표적이 없는 DNA(사람·진균 DNA)에서도 16S가 약 1–2 copies/µL 나와, 이 음성 시료들을 여러 run에서 재어 LoB를 약 2 copies/µL로 잡았다. Bio-Rad 기술지원은 supermix에 제조 과정의 E. coli DNA가 미량 남아 있다고 답했다.",
+   "cite": [
+    "paper:huang2026@Results, Specificity; Fig 2",
+    "paper:sze2014@Results; Fig 2A",
+    "paper:huang2026@M&M, Analytic specificity and sensitivity"
+   ]
+  },
+  {
+   "q": "Droplet Generator 카트리지에 시료가 모자라 빈 칸이 남으면 어떻게 하나?",
+   "options": [
+    "증류수 20 µL로 채운다",
+    "비워 둔 채로 오일만 넣는다",
+    "화학과 상관없이 남아 있는 아무 buffer control로 20 µL씩 채운다",
+    "그 화학에 맞는 1x buffer control 20 µL로 채운다"
+   ],
+   "answer": 3,
+   "explain": "화학에 맞는 1x buffer control 20 µL로 채운다. Bio-Rad와 국문 퀵가이드(QG)가 모두 이렇게 하며, buffer control은 Probe용과 EvaGreen용이 따로 있고 물만 넣지는 않는다.",
+   "cite": [
+    "mf:appguide@Ch.2 p.18",
+    "mf:dg-revc@Sec 2.2 p.6",
+    "lab:QG@2-2(2)",
+    "mf:dg-revc@Table 1.2 p.3"
+   ]
+  },
+  {
+   "q": "음성 대조 한 칸과 NTC의 양성이 모두 0개였을 때, Bio-Rad 권고대로 시료를 양성으로 부르려면 양성 droplet이 몇 개 이상 있어야 하나?",
+   "options": [
+    "1개",
+    "2개",
+    "3개",
+    "5개"
+   ],
+   "answer": 2,
+   "explain": "3개 이상이다. 음성 대조 한 칸과 NTC가 0개일 때 Bio-Rad가 권하는 관측 개수 규칙이다. 여러 칸에 나눠 돌렸다면 양성 수를 합쳐 본다. Milbury 등의 LoD 3은 관측한 수가 아니라 시료에 든 표적의 평균 수로, 이 규칙과는 다른 기준이다.",
+   "cite": [
+    "mf:appguide@Ch.5 p.75",
+    "paper:milbury2014@Sec 4.2.1",
+    "paper:milbury2014@Sec 3.5; Table 6"
+   ]
+  }
+ ],
+ "mastermix": [
+  {
+   "q": "20 µL 조성을 1.1배로 늘려 well당 22 µL를 만들 때 2x supermix는 몇 µL 넣나?",
+   "options": [
+    "10 µL",
+    "11 µL",
+    "22 µL"
+   ],
+   "answer": 1,
+   "explain": "11 µL다. 2x supermix는 반응 부피의 절반을 넣어야 1x가 되므로, 20 µL 반응 기준인 10 µL를 그대로 쓰면 모자란다.",
+   "cite": [
+    "mf:eg-insert@Table 1",
+    "mf:appguide@Ch.9 p.107"
+   ]
+  },
+  {
+   "q": "master mix와 주형을 넣는 순서로 맞는 것은?",
+   "options": [
+    "주형을 각 tube에 먼저 넣고 supermix와 assay를 하나씩 더한다",
+    "master mix를 카트리지 시료 칸에 넣은 뒤 그 안에 주형을 넣고 섞는다",
+    "주형을 뺀 성분으로 master mix를 만들어 나눈 뒤, 주형을 각 tube에 넣는다"
+   ],
+   "answer": 2,
+   "explain": "주형은 마지막에 각 tube에 따로 넣는다. master mix를 똑같이 나눈 뒤 주형을 넣고, 섞기는 tube에서 끝내며 카트리지 안에서는 섞지 않는다.",
+   "cite": [
+    "mf:eg-insert@Reaction Setup 3",
+    "lab:QG@2-1(3)",
+    "mf:appguide@Ch.2 p.17",
+    "mf:appguide@Ch.10 p.116"
+   ]
+  },
+  {
+   "q": "QX200 ddPCR EvaGreen Supermix로 반응액을 만들었다면 droplet 생성 오일과 buffer control은 어떤 짝으로 쓰나?",
+   "options": [
+    "EvaGreen용 오일 + EvaGreen용 buffer control",
+    "Probe용 오일 + EvaGreen용 buffer control (오일은 공용)",
+    "판독기 오일(Reader Oil) + EvaGreen용 buffer control",
+    "EvaGreen용 오일 + Probe용 buffer control (buffer는 공용)"
+   ],
+   "answer": 0,
+   "explain": "둘 다 EvaGreen용을 쓴다. supermix를 정하면 오일과 buffer control이 함께 정해지고, 두 화학이 같은 것을 쓰는 Reader Oil은 판독기에 채우는 오일이다.",
+   "cite": [
+    "mf:dg-revc@Table 1.2 p.3",
+    "mf:reader@Sec 1.4 p.4",
+    "mf:oil-eg@p.1"
+   ]
+  },
+  {
+   "q": "시료 8개에 NTC 1개와 양성 대조 1개를 더하고, 남는 시료 칸 6개는 buffer control로 채운다면 계산기에 넣을 반응 수는?",
+   "options": [
+    "8개",
+    "16개",
+    "10개"
+   ],
+   "answer": 2,
+   "explain": "10개다. 반응 수에는 시료와 대조군을 모두 넣고, buffer control 칸은 master mix로 만들지 않으므로 뺀다.",
+   "cite": [
+    "mf:eg-insert@Reaction Setup 3",
+    "mf:appguide@Ch.2 p.18",
+    "mf:dg-revc@Sec 2.2 p.6"
+   ]
+  },
+  {
+   "q": "시료가 8개보다 적어 카트리지 시료 칸이 남으면 어떻게 하나?",
+   "options": [
+    "빈 칸으로 두고 그 칸의 오일도 넣지 않는다",
+    "증류수를 20 µL씩 넣는다",
+    "2x buffer control 원액을 물에 희석하지 않은 채 칸마다 20 µL씩 넣는다",
+    "supermix에 맞는 1x buffer control을 20 µL씩 넣는다"
+   ],
+   "answer": 3,
+   "explain": "supermix에 맞는 1x buffer control 20 µL로 채운다. 시료 칸 8개와 오일 칸 8개는 모두 채워야 하고, 물만 넣거나 2x로 오는 키트를 그대로 넣지 않는다.",
+   "cite": [
+    "mf:dg-revc@Sec 2.2 p.6",
+    "mf:appguide@Ch.2 p.18",
+    "mf:dg-revc@App A p.16",
+    "lab:TS@3-10",
+    "mf:dg-revc@Table 1.2 p.3"
+   ]
+  },
+  {
+   "q": "EvaGreen 반응에 primer를 Probe 반응처럼 900 nM 넣으면 어떻게 되나?",
+   "options": [
+    "양성 droplet만 더 밝아져서 양성과 음성의 분리가 오히려 좋아진다",
+    "음성 droplet도 밝아져 양성과 음성이 잘 나뉘지 않는다",
+    "primer가 많아 droplet 수가 늘고 그만큼 정밀도가 올라간다"
+   ],
+   "answer": 1,
+   "explain": "음성 droplet까지 밝아져 분리가 나빠진다. EvaGreen은 primer와 DNA가 많으면 배경 형광이 올라가므로, primer는 각 100–250 nM으로 낮게 둔다.",
+   "cite": [
+    "mf:appguide@Ch.10 p.120",
+    "mf:eg-insert@Table 1"
+   ]
+  },
+  {
+   "q": "primer 원액이 20 µM일 때 22 µL 반응에서 최종 900 nM을 맞추려면 몇 µL 넣나?",
+   "options": [
+    "0.90 µL",
+    "1.10 µL",
+    "9.90 µL",
+    "0.99 µL"
+   ],
+   "answer": 3,
+   "explain": "0.99 µL다. 넣을 부피는 최종 농도 × 반응 부피 ÷ 원액 농도라서 900 nM × 22 µL ÷ 20,000 nM이고, 0.9 µL는 20 µL 반응일 때 값이다.",
+   "cite": [
+    "core:hku@p.3",
+    "mf:appguide@Ch.10 p.115"
+   ]
+  },
+  {
+   "q": "QX Manager의 Plate Information에서 supermix를 고를 때 맞는 것은?",
+   "options": [
+    "반응에 실제 쓴 supermix를 데이터를 모으기 전에 고른다",
+    "결과를 본 뒤 threshold가 잘 맞는 쪽으로 supermix 선택을 바꾼다",
+    "어느 것을 골라도 계산되는 농도는 같으니 설치할 때 기본값으로 둔다"
+   ],
+   "answer": 0,
+   "explain": "실제 쓴 supermix를 처음부터 고른다. 이 선택은 필수이고 데이터를 모은 뒤에는 바꿀 수 없으며, 다르게 골라 농도가 튀고 threshold이 어긋난 사례가 troubleshooting guide(TS)에 있다.",
+   "cite": [
+    "mf:qxm@pp.55, 58",
+    "mf:qxm@p.206",
+    "lab:TS@3-7"
+   ]
+  }
+ ],
+ "pipetting": [
+  {
+   "q": "카트리지 시료 칸에 반응액 20 µL를 넣을 때 맞는 방법은?",
+   "options": [
+    "200 µL 팁을 끼운 8채널 100을 20 µL로 맞춰 여덟 칸에 한 번에 넣는다",
+    "20 µL 피펫에 20 µL 필터 팁을 끼우고, 오일을 먼저 넣은 뒤 시료를 넣는다",
+    "20 µL 피펫에 20 µL 필터 팁을 끼우고, 두 번째 멈춤까지 누른다",
+    "20 µL 피펫에 20 µL 필터 팁을 끼우고, 첫 번째 멈춤까지만 누른다"
+   ],
+   "answer": 3,
+   "explain": "Bio-Rad는 시료에 20 µL 피펫과 20 µL 필터 팁을 쓰고 200 µL 팁은 쓰지 말라고 한다. 기포를 막으려면 첫 번째 멈춤을 넘지 않고, 시료는 오일보다 먼저 넣는다.",
+   "cite": [
+    "mf:dg-revc@p.7",
+    "mf:dg-revc@Table 1.2 p.3",
+    "mf:dg-revc@p.9"
+   ]
+  },
+  {
+   "q": "한 well의 accepted droplet이 10,000개보다 적게 나왔다면 피펫 작업에서 먼저 의심할 것은?",
+   "options": [
+    "droplet을 plate로 옮길 때 각 약 5초 동안 천천히 빨고 내보낸 것",
+    "카트리지에 NTC를 시료보다 먼저 넣어 plate의 칸 순서가 바뀐 것",
+    "시료 well 바닥에 생긴 기포나 20 µL보다 적게 넣은 시료"
+   ],
+   "answer": 2,
+   "explain": "바닥 기포나 모자란 시료 부피가 흔한 원인이다. 기포가 well 바닥을 덮으면 droplet이 2,500–7,000개 줄어드는데, 이 기포는 눈으로 잘 보이지 않는다.",
+   "cite": [
+    "mf:appguide@p.115-116",
+    "mf:dg-revc@p.7",
+    "mf:appguide@p.115"
+   ]
+  },
+  {
+   "q": "시료 well에 팁을 넣고 반응액을 내보내는 방법으로 맞는 것은?",
+   "options": [
+    "팁을 약 15°로 기울여 바닥 근처의 턱을 넘긴 뒤, 바닥 가장자리에서 천천히 내보낸다",
+    "팁을 수직으로 세워 well 가운데로 떨어뜨린다",
+    "일반 피펫팅처럼 팁 끝을 well 위쪽 벽에 대고 짜서 반응액이 벽을 타고 흘러내리게 한다"
+   ],
+   "answer": 0,
+   "explain": "약 15°로 기울여 바닥 가장자리에 대고 넣는다. 벽에 대고 짜지 않고, 절반쯤 넣은 뒤에는 내보내면서 팁을 벽을 따라 천천히 올린다.",
+   "cite": [
+    "mf:dg-revc@p.7",
+    "mf:dg@p.29"
+   ]
+  },
+  {
+   "q": "DG8 카트리지를 채우는 순서로 맞는 것은?",
+   "options": [
+    "오일 70 µL → 시료 20 µL → 홀더에 끼우기 → gasket 걸기",
+    "시료 20 µL → 오일 70 µL → 홀더에 끼우기 → gasket 걸기",
+    "홀더에 끼우기 → 시료 20 µL → gasket 걸기 → 오일 70 µL",
+    "홀더에 끼우기 → 시료 20 µL → 오일 70 µL → gasket 걸기"
+   ],
+   "answer": 3,
+   "explain": "홀더에 끼운 뒤 시료, 오일, gasket 순서다. 홀더에 끼우기 전에는 아무것도 넣지 않고, 오일을 넣은 뒤에는 2분 안에 droplet 생성을 시작한다.",
+   "cite": [
+    "mf:dg-revc@p.6",
+    "lab:QG@2-2(1)",
+    "mf:dg-revc@p.7",
+    "mf:dg-revc@p.8",
+    "mf:appguide@p.115",
+    "mf:appguide@p.116"
+   ]
+  },
+  {
+   "q": "droplet 생성기의 가운데 불이 주황으로 깜빡이면 먼저 무엇을 확인하나?",
+   "options": [
+    "gasket이 걸렸는지, 빈 칸이 없는지",
+    "어느 칸의 시료나 오일 부피가 모자란지",
+    "오일이 supermix에 맞는 종류(Probe용·EvaGreen용)로 들어갔는지"
+   ],
+   "answer": 0,
+   "explain": "gasket과 빈 칸을 확인한다. 가운데 불은 밀봉이 안 됐다는 뜻이고, 어느 칸의 부피가 모자라면 오른쪽 불이 깜빡인다.",
+   "cite": [
+    "mf:dg-revc@p.9",
+    "mf:appguide@p.115"
+   ]
+  },
+  {
+   "q": "8채널 피펫으로 droplet을 plate로 옮기는 방법으로 맞는 것은?",
+   "options": [
+    "팁을 수직으로 세우고 빠르게 빨아 한 번에 옮긴다",
+    "40 µL로 맞추고 팁을 약 30–45°로 넣어, 빨기와 내보내기를 각 약 5초씩 한다",
+    "40 µL보다 넉넉히 빨아 위 줄을 남김없이 비운다",
+    "plate에 40 µL를 내보낸 뒤 위아래로 두세 번 피펫팅해 droplet을 고르게 섞는다"
+   ],
+   "answer": 1,
+   "explain": "40 µL, 약 30–45°, 빨기와 내보내기 각 약 5초가 기준이다. 팁을 수직으로 세우면 옮긴 양이 적어지고, 빨리 빨거나 더 많이 빨거나 위아래 피펫팅을 하면 공기가 droplet 사이로 지나가거나 droplet이 깨진다.",
+   "cite": [
+    "mf:dg-revc@p.10",
+    "mf:appguide@p.116",
+    "ep:datasheet@p.1",
+    "mf:appguide@p.18",
+    "core:hku@p.5"
+   ]
+  },
+  {
+   "q": "같은 시료의 반복 well끼리 농도가 다르게 나왔을 때 피펫 작업에서 흔한 원인과 고치는 법은?",
+   "options": [
+    "droplet을 너무 천천히 옮김 → 더 빨리 옮긴다",
+    "반응액이 덜 섞임 → 부피의 90%로 10번 피펫팅하거나, 15초 vortex한 뒤 짧게 원심한다",
+    "카트리지에서 덜 섞임 → 시료를 넣은 뒤 카트리지 칸 안에서 위아래로 여러 번 섞는다"
+   ],
+   "answer": 1,
+   "explain": "덜 섞인 반응액이 흔한 원인이다. 완성한 반응액은 tube에서 부피의 90%로 10번 피펫팅하거나 15초 vortex한 뒤 짧게 원심하고, 카트리지 안에서는 섞지 않는다.",
+   "cite": [
+    "mf:appguide@p.115-116",
+    "mf:appguide@p.116",
+    "lab:TS@3-4"
+   ]
+  },
+  {
+   "q": "판독 결과에 rain(양성과 음성 사이에 흩어진 droplet)이 많을 때 어떻게 점검하나?",
+   "options": [
+    "피펫 압력 탓이므로 droplet을 옮기는 속도만 더 천천히 하도록 고친다",
+    "시약 탓이므로 supermix와 오일을 새 병으로 열어 처음부터 다시 만든다",
+    "옮기는 속도와 annealing 온도 같은 PCR 조건을 함께 본다"
+   ],
+   "answer": 2,
+   "explain": "옮기는 속도와 PCR 조건을 함께 본다. droplet이 깨져도 rain처럼 보이지만 dMIQE 지침은 rain이 흔히 증폭 효율이 떨어져 생긴다고 설명하고, Witte 등은 시약이 아니라 PCR 온도·시간 조건을 바꿔 rain을 줄였다.",
+   "cite": [
+    "lab:TS@3-12",
+    "paper:dmiqe2020@PDF p11 Rain",
+    "paper:witte2016@Results and Discussion > Variation of chemical parameters; Variation of physical parameters"
+   ]
+  }
+ ],
+ "workflow": [
+  {
+   "q": "DG8 카트리지를 홀더에 끼운 뒤 채우는 순서로 맞는 것은?",
+   "options": [
+    "오일 → 시료 → gasket",
+    "gasket → 시료 → 오일",
+    "시료 → 오일 → gasket",
+    "시료 → gasket → 오일"
+   ],
+   "answer": 2,
+   "explain": "시료 → 오일 → gasket 순서다. 시료를 오일보다 먼저 넣어야 droplet 수가 지켜지고, 오일을 넣은 뒤에는 2분 안에 생성을 시작한다.",
+   "cite": [
+    "mf:dg-revc@Sec 2.2 p.6",
+    "mf:appguide@Ch.10 pp.115–116",
+    "mf:dg-revc@Sec 2.2 p.7"
+   ]
+  },
+  {
+   "q": "시료가 5개뿐이라 카트리지 시료 칸 3개가 남았다. 남은 칸은 어떻게 하나?",
+   "options": [
+    "비워 두고 오일 칸만 8개 채운다",
+    "1x buffer control을 20 µL씩 넣는다",
+    "물을 20 µL씩 넣는다",
+    "남은 시료 칸과 그 아래 오일 칸을 둘 다 비워 둔 채로 돌린다"
+   ],
+   "answer": 1,
+   "explain": "남은 시료 칸에는 1x buffer control 20 µL를 넣는다. 시료 칸 8개와 오일 칸 8개가 모두 차야 밀봉이 되고, troubleshooting guide(TS)도 물만 넣지 말라고 한다.",
+   "cite": [
+    "mf:dg-revc@Sec 2.2 p.6",
+    "mf:appguide@Ch.2 p.18",
+    "lab:QG@2-2(2)",
+    "mf:dg-revc@Table 2.2 p.9",
+    "lab:TS@3-10"
+   ]
+  },
+  {
+   "q": "EvaGreen supermix로 반응액을 만들었다. 장비 설정으로 맞는 묶음은?",
+   "options": [
+    "EvaGreen용 오일, Plate Information에서 EvaGreen Supermix, target의 Signal Ch1은 EvaGreen",
+    "Probe용 오일, Plate Information에서 EvaGreen Supermix, target의 Signal Ch1은 EvaGreen",
+    "EvaGreen용 오일, Plate Information에서 EvaGreen Supermix, Signal Ch1은 FAM·Ch2는 HEX",
+    "EvaGreen용 오일, Target 1과 Target 2에 표적 하나씩"
+   ],
+   "answer": 0,
+   "explain": "오일, supermix, 채널 신호를 모두 EvaGreen에 맞추고 채널 1만 쓴다. QX Manager에서는 Plate Information에서 EvaGreen Supermix를, target의 Signal Ch1에서 EvaGreen을 고른다. 각 오일은 짝이 되는 supermix 전용이라 섞어 쓰면 결과가 나쁘고 판독기가 상할 수 있다.",
+   "cite": [
+    "mf:oil-eg@Description p.1",
+    "mf:dg-revc@Table 1.2 p.3",
+    "mf:eg-insert@Data Acquisition and Analysis",
+    "mf:qxm@p.58",
+    "mf:qxm@Table 17 p.70",
+    "mf:oil-probes@Droplet Generation p.1",
+    "mf:oil-eg@Droplet Generation p.1"
+   ]
+  },
+  {
+   "q": "카트리지 위쪽 줄의 droplet을 96-well plate로 옮기는 방법으로 맞는 것은?",
+   "options": [
+    "팁을 수직으로 세워 well 바닥에 대고 한 번에 빠르게 빨아들인다",
+    "남김없이 옮기려고 40 µL보다 더 빨아들인다",
+    "옮기기 전에 위 줄에서 두세 번 피펫팅해 droplet을 고르게 섞어 둔다",
+    "팁을 30–45°로 기울여 40 µL를 약 5초에 걸쳐 빨아들인다"
+   ],
+   "answer": 3,
+   "explain": "팁을 30–45°로 모서리에 대고 40 µL를 약 5초에 걸쳐 천천히 빨아들이고 내보낸다. 빠르게 피펫팅하면 droplet이 깨지거나 합쳐지고, 40 µL보다 많이 빨면 공기가 droplet 사이를 뚫고 지나간다.",
+   "cite": [
+    "mf:dg-revc@Sec 2.3 p.10",
+    "lab:QG@2-2(7)"
+   ]
+  },
+  {
+   "q": "droplet을 옮긴 plate를 PX1으로 실링할 때 이 장의 기준으로 맞는 것은?",
+   "options": [
+    "180 °C, 5–7초, 호일 위에 sealing frame을 덮는다",
+    "180 °C, 5초, 잘 붙도록 두 번 실링한다",
+    "180 °C, 5초, sealing frame 없이 한 번만 실링한다",
+    "180 °C, 5초, plate support block의 평평한 면을 위로 놓는다"
+   ],
+   "answer": 2,
+   "explain": "제조사 기준은 180 °C, 5초, sealing frame 없이 한 번이고, plate support block은 96칸 홈 면이 위로 오게 놓는다. 5–7초와 sealing frame은 국문 퀵가이드(QG) 방식이며, 두 번 실링하면 처음 실링이 오히려 깨지기 쉽다.",
+   "cite": [
+    "mf:dg-revc@Sec 2.3 step 2 p.11",
+    "mf:appguide@Ch.10 p.116",
+    "lab:QG@3-1(2)",
+    "lab:QG@3-1(4)",
+    "mf:dg-revc@Sec 2.3 step 2c p.11",
+    "mf:px1@Ch.2 step 3E p.5",
+    "mf:px1@Ch.2 step 3A p.5",
+    "mf:dg-revc@Sec 2.3 step 2b p.11"
+   ]
+  },
+  {
+   "q": "plate를 실링했는데 30분 안에 PCR을 시작할 수 없다. 어떻게 해야 하나?",
+   "options": [
+    "실온에 그대로 두고 T100이 빌 때까지 기다린다",
+    "4 °C에 두고 4시간 안에 PCR을 시작한다",
+    "-20 °C에 얼려 두었다가 다음 날 녹여서 PCR을 돌린다",
+    "한 번 더 실링해 두고 실온에서 몇 시간 기다린다"
+   ],
+   "answer": 1,
+   "explain": "실링 후 30분 안에 PCR을 시작하는 것이 원칙이고, 못 하면 4 °C에 4시간까지만 둔다. 한 plate를 두 번 실링하면 처음 실링이 오히려 깨지기 쉽다.",
+   "cite": [
+    "mf:dg-revc@Sec 2.3 note p.11",
+    "mf:dg@Important p.35",
+    "lab:QG@3-1(6)",
+    "mf:appguide@Ch.10 p.116"
+   ]
+  },
+  {
+   "q": "T100에 EvaGreen ddPCR 프로그램을 넣을 때 이 장의 기준에 맞는 설정은?",
+   "options": [
+    "Lid 105 °C, Volume 20 µL, 모든 단계 2 °C/s",
+    "Lid 105 °C, Volume 40 µL, ramp는 비워 둠",
+    "Lid 105 °C, Volume 40 µL, 변성과 결합만 2 °C/s",
+    "Lid 105 °C, Volume 40 µL, 모든 온도 단계 2 °C/s"
+   ],
+   "answer": 3,
+   "explain": "Lid 105 °C, Volume 40 µL에 모든 온도 단계의 ramp rate를 2 °C/s로 넣는다. T100은 ramp rate를 넣지 않은 단계를 최대 4 °C/s로 돌리기 때문이다.",
+   "cite": [
+    "mf:eg-insert@Table 2 footnote",
+    "mf:t100@Ch.2 pp.11–12",
+    "mf:eg-insert@Table 2",
+    "mf:t100@Ch.2 Table 2 pp.6–7 and p.10",
+    "lab:QG@3-2(1)"
+   ]
+  },
+  {
+   "q": "T100에서 40 cycle을 돌리려면 GOTO 단계의 반복 횟수(X)에 무엇을 넣나?",
+   "options": [
+    "39",
+    "40",
+    "41"
+   ],
+   "answer": 0,
+   "explain": "39를 넣는다. GOTO의 X는 추가로 되풀이하는 횟수라서 40 cycle이면 39가 된다.",
+   "cite": [
+    "mf:t100@Ch.2 GOTO pp.10–11"
+   ]
+  }
+ ],
+ "analysis": [
+  {
+   "q": "어떤 well의 인정된(accepted) droplet 수가 8,000개로 나왔다. 이 장의 기준으로 맞는 판단은?",
+   "options": [
+    "10,000개에 못 미치므로 농도를 그대로 믿지 않고 원인부터 찾는다",
+    "8,000개도 Poisson 계산에는 충분하므로 농도를 그대로 믿고 쓴다",
+    "손으로 threshold를 다시 그어 농도가 나오면 그 값을 그대로 보고한다"
+   ],
+   "answer": 0,
+   "explain": "이 장은 제조사 기준인 well당 10,000개를 쓰므로 그보다 적은 well의 농도는 그대로 믿지 않는다. 손으로 threshold을 정하면 농도가 계산되지만 먼저 원인을 찾는다.",
+   "cite": [
+    "mf:appguide@Ch.3 p.49",
+    "mf:appguide@Ch.5 p.73",
+    "mf:reader@Sec 3.3 Note p.15",
+    "mf:appguide@Ch.10 p.119"
+   ]
+  },
+  {
+   "q": "표적 양을 재는 일반 절대정량에서 rain이 조금 있는 well의 threshold은 어디에 두나?",
+   "options": [
+    "양성 무리 바로 아래에 두어 중간 밝기 rain을 모두 음성으로 센다",
+    "rain을 계산에서 아예 빼도록 rain 위아래로 threshold를 두 개 긋는다",
+    "음성 무리 바로 위에 두어 rain 대부분을 양성으로 센다"
+   ],
+   "answer": 2,
+   "explain": "음성 무리 바로 위에 두어 rain 대부분을 양성으로 센다. rain droplet에는 진짜 표적이 들어 있을 가능성이 커서 빼면 양이 낮게 나오기 쉽고, 계산에서 아예 빼는 것은 아주 드문 경우에만 정당하다.",
+   "cite": [
+    "core:hku@p.13 step 9",
+    "paper:lievens2016@M&M Eq 7; Conclusion",
+    "paper:lievens2016@Results, Percentage of rain",
+    "paper:lievens2016@Conclusion",
+    "paper:dmiqe2020@p.1022–1023",
+    "paper:whale2016@Sec 4.4"
+   ]
+  },
+  {
+   "q": "양성 droplet이 몇 개뿐인 저농도 시료 well의 threshold은 어떻게 정하나?",
+   "options": [
+    "그 well의 자동 threshold을 그대로 쓴다",
+    "더 진한 양성 대조에서 정한 threshold를 같은 assay의 모든 well에 똑같이 쓴다",
+    "그 well의 몇 개 안 되는 양성 droplet 바로 아래에 손으로 threshold를 따로 긋는다"
+   ],
+   "answer": 1,
+   "explain": "양성이 너무 적으면 양성 무리 위치를 알 수 없으므로 진한 양성 대조에서 정한 값을 옮겨 쓴다. Jones 등의 분석에서는 QuantaSoft 자동 threshold가 음성 가까이 걸려 rain 대부분을 양성으로 셌고, 그 영향은 표적이 적을수록 컸다.",
+   "cite": [
+    "paper:dmiqe2020@p.1020",
+    "paper:dmiqe2020@p.1020; Fig. 4 p.1021",
+    "paper:milbury2014@Methods 2.5",
+    "paper:jones2014@Results 3.2; Fig. 2"
+   ]
+  },
+  {
+   "q": "EvaGreen 반응의 NTC에 droplet 무리가 보이는데, 세기가 시료의 양성 droplet보다 뚜렷이 낮다. 가장 먼저 의심할 것은?",
+   "options": [
+    "주형이나 증폭산물에 의한 오염",
+    "probe가 분해되어 생긴 형광 신호",
+    "primer-dimer 같은 비특이 산물"
+   ],
+   "answer": 2,
+   "explain": "세기가 낮은 무리는 primer-dimer 쪽이고, 시료 양성과 같은 세기라면 오염을 의심한다. 이때 threshold을 primer-dimer 무리 위에 두면 표적만 셀 수 있다.",
+   "cite": [
+    "mf:appguide@Ch.2 p.44",
+    "mf:appguide@Ch.2 p.44 Fig. 2.36",
+    "mf:appguide@Ch.10 p.113",
+    "paper:miotke2014@Fig. 1; Fig. 3B"
+   ]
+  },
+  {
+   "q": "결과에서 거의 모든 droplet이 양성으로 나왔다. 같은 판 NTC의 음성 droplet은 정상이다. 맞는 대처는?",
+   "options": [
+    "threshold을 올려 양성 수를 줄인다",
+    "Merge로 다른 well과 합쳐 계산한다",
+    "화면 농도를 그대로 보고한다",
+    "주형을 희석해서 다시 돌린다"
+   ],
+   "answer": 3,
+   "explain": "NTC가 정상이므로 처음 주형이 너무 많은 것이다. 희석해서 다시 한다. 모든 droplet이 양성이면 Poisson 보정을 할 수 없고, 반응액 1 µL당 5,000 copies를 넘기지 않는 것이 기준이다. NTC의 음성 droplet까지 밝았다면 probe 분해를 의심한다.",
+   "cite": [
+    "mf:appguide@Ch.3 p.49 Note",
+    "mf:appguide@Ch.3 p.54",
+    "mf:appguide@Ch.10 p.114",
+    "lab:TS@3-16"
+   ]
+  },
+  {
+   "q": "시료 10 µL를 넣어 총 25 µL 반응액을 만들고 그중 20 µL를 카트리지에 넣었다. QX Manager 농도가 8 copies/µL라면 원래 시료의 농도는?",
+   "options": [
+    "8 copies/µL",
+    "16 copies/µL",
+    "10 copies/µL",
+    "20 copies/µL"
+   ],
+   "answer": 3,
+   "explain": "8 × 25 ÷ 10 = 20 copies/µL다. 화면 농도는 1× 반응액 기준이고, 카트리지에 넣은 20 µL가 아니라 조성의 총부피 25 µL로 환산한다.",
+   "cite": [
+    "mf:appguide@Ch.3 p.51",
+    "mf:appguide@Ch.2 p.20",
+    "mf:appguide@Ch.3 p.49"
+   ]
+  },
+  {
+   "q": "같은 시료를 여러 well에 반복해 돌렸다. 농도의 오차로 보고하라고 권장되는 것은?",
+   "options": [
+    "technical error와 반복 well SEM 중 큰 값인 total error",
+    "반복 well 차이는 빼고 droplet 수로만 계산한 technical error(Poisson error)",
+    "모든 well을 Merge해 droplet 수를 합친 뒤 다시 계산한 Poisson 오차"
+   ],
+   "answer": 0,
+   "explain": "Bio-Rad는 오차를 작게 잡지 않도록 대부분 total error를 보고하라고 권한다. Poisson 오차에는 피펫, 희석, 추출에서 생기는 변동이 빠져 있고, Merge는 well 사이의 차이를 가린다.",
+   "cite": [
+    "mf:appguide@Ch.3 p.56",
+    "mf:reader@Sec 3.3.3 p.19",
+    "paper:dmiqe2020@p.1023",
+    "paper:lievens2016@Fig 9; S6 Fig"
+   ]
+  },
+  {
+   "q": "음성 대조 well 하나와 NTC의 양성 droplet이 모두 0개였다. 시료를 '검출'로 판정하는 기준으로 맞는 것은?",
+   "options": [
+    "양성 droplet이 1개만 있어도 검출로 본다",
+    "양성 droplet이 3개 이상이어야 하고, 합친 well 전체에서 세어도 된다",
+    "양성 droplet이 3개 이상이어야 하지만, 반드시 한 well 안에 있어야 한다"
+   ],
+   "answer": 1,
+   "explain": "양성 droplet이 3개 이상 있어야 하고, 이 3개는 한 well에 있어도 합친 well 전체에 있어도 된다. 이 규칙은 NTC도 0개라는 전제이므로, NTC에 양성이 있으면 그 거짓 양성 비율을 판정에 반영한다.",
+   "cite": [
+    "mf:appguide@Ch.5 p.75",
+    "paper:milbury2014@Sec 4.2.1; Table 6"
+   ]
+  },
+  {
+   "q": "농도 칸이 No Call인 well과, threshold를 두고 센 양성이 0개인 well(0 copies)은 어떻게 다른가?",
+   "options": [
+    "No Call은 NTC에서만, 0 copies는 시료 well에서만 나오는 표시다",
+    "No Call은 계산하지 않은 것이고, 0 copies는 센 양성이 0개라는 결과다",
+    "No Call은 오염을 뜻하고, 0 copies는 PCR 억제를 뜻하는 표시다"
+   ],
+   "answer": 1,
+   "explain": "No Call은 농도를 계산하지 않았다는 표시다. Bio-Rad 응용 가이드(QuantaSoft 기준)는 양성이 너무 많거나 droplet이 10,000개보다 적은 well 등에 No Call이 나온다고 적었다. 0 copies는 threshold를 두고 센 결과라서 \"검출 안 됨\"으로 적고, 분석한 droplet 수와 신뢰구간 위쪽 값을 함께 쓴다.",
+   "cite": [
+    "mf:appguide@Ch.3 p.49",
+    "mf:reader@Sec 3.3 Note p.15",
+    "paper:milbury2014@Sec 3.3; Table 5"
+   ]
+  },
+  {
+   "q": "EvaGreen 실험의 NTC에 양성보다 어두운 무리가 있고, 자동 threshold가 그 무리 아래에 그어져 NTC가 양성처럼 나왔다. 먼저 할 일은?",
+   "options": [
+    "NTC가 양성이니 판 전체를 오염으로 판정하고 모든 시료를 바로 다시 만든다",
+    "양성 대조에서 정한 threshold를 NTC에도 적용해 다시 센다",
+    "시료 well마다 농도에서 NTC 농도를 빼서 배경을 보정한 값을 보고한다"
+   ],
+   "answer": 1,
+   "explain": "EvaGreen은 primer-dimer 같은 비특이 산물도 양성보다 어두운 무리로 보여 준다. Bio-Rad 예에서는 threshold를 primer-dimer 무리 위에 두자 primer를 다시 설계하지 않고도 정량됐다.",
+   "cite": [
+    "mf:appguide@Ch.2 Fig. 2.36 p.44",
+    "paper:dmiqe2020@Experimental controls and calibration, p.1020"
+   ]
+  }
+ ],
+ "troubleshoot": [
+  {
+   "q": "같은 시료로 만든 반복 well의 농도가 들쭉날쭉하다면 반응액은 어떻게 섞어야 하나?",
+   "options": [
+    "카트리지 시료 칸에 넣은 뒤 그 안에서 위아래로 피펫팅한다",
+    "일반 tube에서 부피 90%로 10번 피펫팅 또는 15초 vortex 뒤 원심",
+    "droplet을 만든 뒤 plate well에서 위아래로 한 번 더 피펫팅해 고르게 섞는다",
+    "tube를 손가락으로 톡톡 쳐서 섞고 바로 카트리지에 넣는다"
+   ],
+   "answer": 1,
+   "explain": "일반 tube에서 부피의 90%로 10번 피펫팅하거나 15초 pulse vortex 뒤 원심하고 나서 카트리지로 옮긴다. Bio-Rad는 섞기 부족을 반복 well이 안 맞는 가장 흔한 원인 중 하나로 꼽고, 카트리지 안이나 droplet을 만든 뒤에는 섞지 않는다.",
+   "cite": [
+    "lab:TS@3-4",
+    "mf:appguide@Ch.10 p.116",
+    "mf:appguide@Ch.10 pp.115–118",
+    "mf:dg-revc@Sec 2.3 p.10"
+   ]
+  },
+  {
+   "q": "시료가 8개보다 적어 남은 시료 칸을 비워 두고 돌렸더니 Droplet Generator의 가운데(홀더) 불이 주황으로 깜빡였다면 어떻게 해야 하나?",
+   "options": [
+    "빈 시료 칸에 물 20 µL씩 넣는다",
+    "빈 칸은 그대로 두고 gasket만 다시 건다",
+    "빈 칸은 1x buffer control로, 오일은 8칸 모두 채워 새 카트리지로",
+    "빈 시료 칸에 맞춰 그 줄의 오일 칸도 비워 두고, 같은 카트리지를 다시 넣어 돌린다"
+   ],
+   "answer": 2,
+   "explain": "빈 칸이 있으면 밀봉이 안 돼 홀더 불이 깜빡이므로, 남는 시료 칸은 1x buffer control로 채우고 시료 칸 8개와 오일 칸 8개를 모두 채운다. 물만 넣는 것도 피해야 할 실수이고, 실패한 카트리지와 gasket은 다시 쓰지 않는다.",
+   "cite": [
+    "mf:dg-revc@Table 2.2 p.9",
+    "mf:dg@Table 11 p.25",
+    "mf:appguide@Ch.10 p.115",
+    "mf:dg-revc@Sec 2.2 pp.6–7",
+    "mf:appguide@Ch.2 p.18",
+    "lab:TS@3-10"
+   ]
+  },
+  {
+   "q": "droplet을 plate로 옮긴 뒤 작은 droplet이 많고 그래프가 지저분했다면, 다음에는 어떻게 옮겨야 하나?",
+   "options": [
+    "40 µL를 약 5초에 걸쳐 빨고, 약 5초에 걸쳐 내보낸다",
+    "남김없이 옮기려고 40 µL보다 넉넉히 빨아들인다",
+    "plate well에서 위아래로 피펫팅해 droplet을 고르게 한다",
+    "빨리 옮긴 뒤 plate를 잠깐 원심해 droplet을 바닥으로 모은다"
+   ],
+   "answer": 0,
+   "explain": "droplet은 옮길 때 깨지거나 합쳐지기 쉬우니 40 µL까지만 약 5초에 걸쳐 천천히 빨고 천천히 내보낸다. 40 µL보다 많이 빨면 droplet 사이로 공기가 지나가고, droplet을 만든 뒤에는 피펫팅하거나 원심하지 않는다.",
+   "cite": [
+    "mf:dg-revc@Sec 2.3 p.10",
+    "core:hku@DG step 14 p.5",
+    "lab:TS@3-14",
+    "lab:TS@3-15",
+    "lab:TS@3-12",
+    "mf:appguide@Ch.10 p.116"
+   ]
+  },
+  {
+   "q": "실링한 plate로 PCR을 돌렸더니 droplet이 줄고 데이터가 나빴다면, 제조사 기준으로 다시 맞출 PX1 실링 방법은?",
+   "options": [
+    "잘 붙도록 같은 plate를 두 번 실링한다",
+    "pierceable foil 위에 sealing frame을 덮고 QG대로 180 °C, 5–7초 실링한다",
+    "접착식 실링지를 붙인 뒤 PX1으로 한 번 더 누른다",
+    "pierceable foil 한 장을 덮고 틀 없이 180 °C, 5초로 한 번만 실링한다"
+   ],
+   "answer": 3,
+   "explain": "Bio-Rad 기준은 180 °C, 5초로 한 번만 봉하고, 호일을 덮은 plate에는 틀을 올리지 않는 것이다. 두 번 봉하면 처음 실링이 깨지기 쉽고, 접착식 실링지는 판독기를 망가뜨릴 수 있다.",
+   "cite": [
+    "mf:appguide@Ch.10 p.116",
+    "mf:dg-revc@Sec 2.3 step 2 p.11",
+    "lab:QG@3-1(2)",
+    "lab:QG@3-1(4)",
+    "mf:px1@Safety p.iii",
+    "mf:appguide@Ch.2 p.18",
+    "mf:reader@Sec 4.2.3 p.26"
+   ]
+  },
+  {
+   "q": "T100에서 ddPCR 프로그램을 만들 때 ramp rate는 어떻게 넣어야 하나?",
+   "options": [
+    "넣지 않는다. 기본 속도로 돌려도 된다",
+    "모든 온도 단계에 Options → Ramp rate 2 °C/s를 넣는다",
+    "변성 단계에만 Ramp rate 2 °C/s를 넣으면 나머지도 따라간다",
+    "gradient 단계에 넣어 온도와 속도를 한 번에 맞춘다"
+   ],
+   "answer": 1,
+   "explain": "T100은 ramp rate를 넣지 않은 단계를 최대 속도 4 °C/s로 돌리므로, 국문 퀵가이드(QG)대로 모든 온도 단계에 2 °C/s를 넣는다. 빠르게 돌면 droplet마다 목표 온도에 닿지 못할 수 있고, assay에 따라 분리가 나빠지고 rain이 늘 수 있으며, gradient 단계에는 ramp rate를 넣을 수 없다.",
+   "cite": [
+    "mf:t100@Ch.2 Table 2 pp.6–7",
+    "mf:eg-insert@Table 2 footnote",
+    "mf:appguide@Ch.2 p.19",
+    "paper:witte2016@Fig 4b",
+    "lab:QG@3-2(1)",
+    "mf:t100@Ch.2 pp.8–10"
+   ]
+  },
+  {
+   "q": "T100에서 GOTO 단계로 40 cycle을 돌리려면 GOTO의 반복 횟수 X에 몇을 넣나?",
+   "options": [
+    "39",
+    "40",
+    "41"
+   ],
+   "answer": 0,
+   "explain": "X는 총 횟수가 아니라 추가로 반복할 횟수라서 40 cycle이면 39를 넣는다. 40을 넣으면 cycle이 하나 더 돈다.",
+   "cite": [
+    "mf:t100@Ch.2 GOTO pp.10–11"
+   ]
+  },
+  {
+   "q": "NTC에 양성 droplet이 나왔는데 시료의 양성과 같은 높이에 있다면 먼저 무엇을 해야 하나?",
+   "options": [
+    "probe가 분해된 것이니 probe만 새로 주문한다",
+    "threshold를 NTC 양성 droplet보다 위로 올려 NTC가 모두 음성으로 나오게 맞춘다",
+    "NTC 양성은 흔하니 시료 결과를 그대로 보고한다",
+    "오염을 의심해 5–10% 표백제로 피펫·팁 상자·실험대를 닦고 공간을 나눈다"
+   ],
+   "answer": 3,
+   "explain": "NTC 양성이 시료 양성과 같은 높이면 주형이나 PCR 산물 오염부터 의심하고, 표백제 청소와 공간 나누기, 카트리지·gasket·팁·plate 재사용 금지로 막는다. probe 분해는 NTC의 음성 droplet까지 형광이 높을 때 의심한다.",
+   "cite": [
+    "mf:appguide@Ch.10 p.113",
+    "lab:TS@3-1",
+    "mf:appguide@Ch.10 p.114"
+   ]
+  },
+  {
+   "q": "1D 그래프에서 양성과 음성 띠 사이에 rain이 많다면 가장 먼저 할 일은?",
+   "options": [
+    "threshold를 위아래로 옮겨 rain이 양성이나 음성 어느 한쪽에 모두 들어가게 맞춘다",
+    "rain droplet을 분석에서 지우고 두 띠만 남긴다",
+    "온도 gradient로 결합 온도를 고르고 ramp rate 같은 PCR 조건부터 고친다",
+    "cycle 수를 40에서 60으로 늘려 덜 증폭된 droplet까지 양성 쪽으로 끌어올린다"
+   ],
+   "answer": 2,
+   "explain": "rain이 많으면 threshold를 만지기 전에 assay와 PCR 조건부터 고친다. rain을 지우면 copy 수가 낮게 나올 수 있고, cycle을 늘린 논문도 있지만 Bio-Rad는 50 cycle을 넘기지 말라고 하므로 결합 온도, ramp rate, 단계 시간부터 손본다.",
+   "cite": [
+    "paper:dmiqe2020@Rain p.1022",
+    "paper:witte2016@Conclusions",
+    "paper:whale2016@Sec 4.4",
+    "paper:lievens2016@Results Percentage of rain",
+    "paper:dmiqe2020@Fig 5",
+    "paper:witte2016@Fig 4a and Fig 6",
+    "paper:lievens2016@Fig 5A",
+    "mf:appguide@Ch.2 p.19"
+   ]
+  }
+ ],
+ "glossary": [
+  {
+   "q": "시료 10 µL를 넣은 25 µL 반응에서 QX Manager가 8 copies/µL를 냈다면 원래 시료의 농도는?",
+   "options": [
+    "3.2 copies/µL",
+    "8 copies/µL",
+    "20 copies/µL",
+    "200 copies/µL"
+   ],
+   "answer": 2,
+   "explain": "QX Manager의 copies/µL는 원래 시료가 아니라 최종 반응액 1 µL 기준이므로 8 × 25 ÷ 10 = 20 copies/µL다. 8을 그대로 쓰면 시료 농도를 낮게 보고하게 된다.",
+   "cite": [
+    "mf:appguide@Ch.1 p.7",
+    "mf:appguide@Ch.3 pp.51, 54–55",
+    "paper:dmiqe2020@p.1022",
+    "paper:kosir2017@Results"
+   ]
+  },
+  {
+   "q": "양성 droplet 수를 그대로 표적 copy 수로 쓰지 않고 Poisson 식으로 보정하는 까닭은?",
+   "options": [
+    "한 droplet에 표적이 2개 이상 들어가, 양성 droplet 수가 실제 표적보다 적어서",
+    "rain droplet이 섞여 양성 droplet 수가 실제 표적 수보다 많게 나와서",
+    "droplet마다 크기가 달라 부피 차이를 맞추기 위해서",
+    "표준곡선과 비교해 Ct 값으로 바꾸기 위해서"
+   ],
+   "answer": 0,
+   "explain": "표적이 무작위로 들어가면 어떤 droplet에는 2개 이상이 함께 들어갈 수 있어 양성 droplet 수는 실제보다 적게 나올 수 있다. Poisson 식 λ = −ln(1 − p)는 빈 droplet의 비율로 이 몫을 되살리며, droplet 크기가 고르다는 것이 이 식의 전제다.",
+   "cite": [
+    "mf:appguide@Ch.3 pp.50, 53",
+    "mf:appguide@Ch.3 pp.54–55",
+    "paper:dmiqe2020@p.1020",
+    "paper:whale2016@Sec 4.1",
+    "mf:appguide@Ch.1 p.7"
+   ]
+  },
+  {
+   "q": "한 well에서 거의 모든 droplet이 양성으로 나와 농도가 계산되지 않았다면 무엇을 해야 하나?",
+   "options": [
+    "threshold를 양성 무리 위로 높여 양성 droplet을 줄인 뒤 다시 분석한다",
+    "양성 droplet 수를 그대로 copy 수로 보고한다",
+    "주형을 더 넣어 신호를 확실하게 만든다",
+    "주형을 희석해 최종 반응 5,000 copies/µL를 넘지 않게 다시 실험한다"
+   ],
+   "answer": 3,
+   "explain": "빈 droplet이 모자란 포화 상태라 농도를 계산할 수 없으니 주형을 희석해 다시 한다. 최종 반응 기준 5,000 copies/µL, droplet당 약 5 copies가 권장 상한이다.",
+   "cite": [
+    "mf:appguide@Ch.3 p.49",
+    "lab:TS@3-16",
+    "mf:appguide@Ch.3 p.51",
+    "mf:appguide@Ch.3 p.54"
+   ]
+  },
+  {
+   "q": "EvaGreen supermix로 반응액을 만들었다면 DG8 카트리지 아래 줄에는 어떤 오일을 넣나?",
+   "options": [
+    "Probe용 droplet generation oil (오일은 화학과 상관없이 공용)",
+    "EvaGreen용 droplet generation oil",
+    "Droplet Reader Oil (판독기에 꽂는 오일 병)"
+   ],
+   "answer": 1,
+   "explain": "생성 오일은 Probe용과 EvaGreen용이 따로 있어 supermix와 짝을 맞춰야 하므로 EvaGreen용을 넣는다. Droplet Reader Oil은 reader에 병째 꽂아 판독에 쓰는 다른 제품이다.",
+   "cite": [
+    "mf:oil-probes@p.1 Description",
+    "mf:oil-eg@p.1 Description",
+    "mf:reader@Table 1.2 p.3",
+    "mf:dg-revc@Sec 2.2 p.7"
+   ]
+  },
+  {
+   "q": "DG8 카트리지를 채우는 방법으로 옳은 것은?",
+   "options": [
+    "가운데 줄에 시료 20 µL를 먼저, 아래 줄에 오일 70 µL를 나중에 넣는다",
+    "아래 줄에 오일 70 µL를 먼저, 가운데 줄에 시료 20 µL를 넣는다",
+    "가운데 줄에 시료 70 µL, 아래 줄에 오일 20 µL를 넣는다",
+    "위 줄에 시료 20 µL, 아래 줄에 오일 70 µL를 넣는다"
+   ],
+   "answer": 0,
+   "explain": "가운데 줄에 시료 20 µL를 먼저, 아래 줄에 오일 70 µL를 나중에 넣으면 droplet은 위 줄에 모인다. 오일을 넣은 뒤에는 2분 안에 droplet 생성을 시작한다.",
+   "cite": [
+    "mf:dg-revc@Sec 2.2 p.7",
+    "mf:appguide@Ch.10 p.115",
+    "lab:QG@2-2(2)",
+    "mf:appguide@Ch.10 p.116",
+    "mf:dg-revc@Sec 2.2 pp.6–8"
+   ]
+  },
+  {
+   "q": "NTC만 넣고 음성 대조(표적만 없고 배경 DNA는 시료와 같은 대조)를 빼면 무엇을 놓치나?",
+   "options": [
+    "시약이나 PCR 산물의 오염",
+    "배경 DNA 때문에 생기는 위양성",
+    "droplet 생성 실패",
+    "주형이 너무 많아 생기는 포화"
+   ],
+   "answer": 1,
+   "explain": "배경 DNA 때문에 생기는 위양성은 주형이 아예 없는 NTC로는 잡히지 않으므로 배경 DNA가 시료와 같은 음성 대조가 필요하다. 시약이나 이전 PCR 산물의 오염은 NTC가 보여 준다.",
+   "cite": [
+    "mf:appguide@Ch.10 p.113",
+    "paper:dmiqe2020@p.1020",
+    "paper:dmiqe2020@p.1023"
+   ]
+  },
+  {
+   "q": "음성 대조 well 하나와 NTC의 양성 droplet이 모두 0개였고 시료 well에서는 양성 droplet이 2개 나왔다면 어떻게 판정하나?",
+   "options": [
+    "양성 droplet이 하나라도 있으니 '검출'로 보고하고 농도도 함께 적는다",
+    "threshold를 낮춰 양성 droplet이 3개 이상 되면 '검출'로 본다",
+    "양성으로 부르지 않는다. 양성 droplet이 적어도 3개는 있어야 한다"
+   ],
+   "answer": 2,
+   "explain": "양성으로 부르지 않는다. Bio-Rad는 음성 대조 well 하나와 NTC의 양성이 0개일 때, 관측한 양성 droplet이 3개 이상(여러 well이면 합친 수)이어야 양성으로 부르라고 권한다. Milbury 등의 LoD 3은 관측한 수가 아니라 시료에 든 표적의 평균 수다.",
+   "cite": [
+    "mf:appguide@Ch.5 p.75",
+    "paper:milbury2014@Sec 4.2.1"
+   ]
+  },
+  {
+   "q": "QX Manager가 자동으로 그은 threshold는 어떻게 다뤄야 하나?",
+   "options": [
+    "자동값이 가장 객관적이므로 그대로 쓴다",
+    "well마다 양성 droplet이 가장 많이 나오는 위치로 따로 옮겨 긋는다",
+    "rain을 분석에서 지운 뒤 남은 droplet만으로 threshold를 다시 긋는다",
+    "대조군을 보고 확인하고, 손으로 바꿨다면 정한 기준과 방법을 기록한다"
+   ],
+   "answer": 3,
+   "explain": "threshold는 자동으로 그어지더라도 대조군을 보고 확인하고, 손으로 바꿨다면 방법을 기록한다. 자동 threshold가 음성 무리 가까이 그어져 rain 대부분을 양성으로 센다는 보고가 있다. rain은 대개 양성이나 음성 중 하나로 세고, 빼는 분석법을 썼다면 그 기준을 기록한다.",
+   "cite": [
+    "mf:qxm@pp.137–139",
+    "mf:reader@Sec 3.3.1–3.3.2 pp.16–18",
+    "paper:dmiqe2020@p.1022",
+    "paper:jones2014@Results 3.2",
+    "mf:reader@Sec 3.3.1 p.16",
+    "mf:appguide@Ch.5 p.75",
+    "paper:whale2016@Sec 4.4"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+# 올리는 것만 골라 둔다 (원본 사진·영상, PDF, 작업 자료, 측정 데이터, 작업 기록은 올리지 않음)
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/README.md
+!/plate/
+!/site/
+!/blender/
+!/tools/
+
+/site/node_modules/
+/site/.claude/
+/site/dist/artifact.html
+/blender/out/
+._*
+*.HEIC
+*.MOV
+*.pdf
+*.csv
+*.blend1
+__pycache__/
+/site/src/i18n/todo.json
