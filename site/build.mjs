@@ -34,7 +34,7 @@ const i18nPlugin = {
 };
 
 const out = await build({
-  entryPoints: [join(here, 'src/app.js')], bundle: true, minify: true, format: 'iife', write: false, target: 'es2020', legalComments: 'none', charset: 'utf8',
+  entryPoints: [join(here, 'src/app.js')], bundle: true, minify: true, format: 'iife', write: false, target: 'es2020', legalComments: 'eof', charset: 'utf8',
   loader: { '.jpg': 'dataurl' }, plugins: [i18nPlugin],
 });
 const js = tidy(out.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'));
@@ -43,7 +43,12 @@ const css = readFileSync(join(here, 'src/style.css'), 'utf8');
 const raw = join(here, '../blender/out/ddpcr_bench.glb'), packed = join(here, '../blender/out/ddpcr_bench_pack.glb');
 execFileSync(process.execPath, [join(here, 'node_modules/gltfpack/cli.js'), '-i', raw, '-o', packed, '-cc', '-kn', '-km', '-ke', '-kv', '-vpf', '-vtf'], { stdio: 'inherit' });
 const glb = readFileSync(packed).toString('base64');
+// 오픈소스 고지: 묶어 넣은 three.js·meshoptimizer decoder의 MIT 저작권 고지와 허락 문구 전문을 footer의 고지 창에 넣는다 (MIT 조건)
+const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const notices = readFileSync(join(here, '../THIRD_PARTY_NOTICES.txt'), 'utf8');
+if (!notices.includes('three.js authors') || !notices.includes('Arseny Kapoulkine')) throw new Error('THIRD_PARTY_NOTICES.txt에 three.js·meshoptimizer 고지가 없습니다');
 const html = tidy(readFileSync(join(here, 'src/index.html'), 'utf8'))
+  .replace('<!--__NOTICES__-->', () => esc(notices.trim()))
   .replace('/*__CSS__*/', () => css)
   .replace('/*__GLB__*/', () => glb)
   .replace('/*__HDR__*/', () => readFileSync(join(here, 'src/assets/env.hdr')).toString('base64'))

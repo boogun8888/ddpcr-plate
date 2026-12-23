@@ -485,7 +485,7 @@ export default {
       type: 'steps',
       items: [
         { title: 'plate 꺼내기', text: '판독이 끝나 상태등 네 개가 초록으로 켜지면 문을 열고 plate holder를 꺼낸다. plate는 holder에서 빼서 버리고, holder는 제자리에 둔다.', cite: ['core:unl@SOP 4.5 step 5', 'core:hku@Reader step 7'] },
-        { title: '데이터 옮기기', text: '결과 파일(.ddpcr)과 내보낸 CSV를 개인 저장소로 옮긴다. 공용 PC에만 두지 않는다. 예전 QuantaSoft 결과는 .qlp 파일이다.', cite: ['core:hku@Data analysis note', 'mf:reader@Sec 3.1.3 p.13', 'mf:qxm@Table 13 p.50'] },
+        { title: '데이터 옮기기', text: '결과 파일(.ddpcr)과 내보낸 CSV를 연구실이 정한 저장소로 옮긴다. 공용 PC에만 두지 않는다. 예전 QuantaSoft 결과는 .qlp 파일이다.', cite: ['core:hku@Data analysis note', 'mf:reader@Sec 3.1.3 p.13', 'mf:qxm@Table 13 p.50'] },
         { title: '쓴 소모품', text: '카트리지와 gasket은 droplet을 옮긴 뒤 버린다. 다시 쓰지 않는다.', cite: ['lab:QG@2-2(8)', 'mf:appguide@Ch.10 p.113'] },
         { title: '장비 끄기', text: '한 공용시설 SOP는 Droplet Generator, PX1(블록을 꺼낸 뒤), PCR 기기, 판독기, PC를 쓴 사람이 끄고 사용 기록을 남기게 한다. 무엇을 켜 두는지는 장비 담당자에게 확인한다.', cite: ['core:hku@DG step 8', 'core:hku@PX1 steps 12, 15', 'core:hku@Thermal cycler step 11', 'core:hku@Reader step 7', 'core:hku@Computer step 12'] },
       ],

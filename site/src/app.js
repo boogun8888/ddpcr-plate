@@ -19,6 +19,17 @@ translateStatic();
     lb.onclick = () => setLang(LANG === 'ko' ? 'en' : 'ko');
   }
 }
+// footer의 오픈소스 고지 창 (내용은 build.mjs가 THIRD_PARTY_NOTICES.txt에서 넣는다)
+{
+  const dlg = $('#notices');
+  const open = $('[data-notices]');
+  if (dlg && open) {
+    const close = () => (dlg.close ? dlg.close() : dlg.removeAttribute('open')); // dialog를 모르는 브라우저도 닫히게
+    open.onclick = () => (dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', ''));
+    $('[data-notices-close]', dlg).onclick = close;
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); }); // 바깥을 누르면 닫기
+  }
+}
 const T = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // 화면 비율이 좁으면 카메라를 뒤로 물린다 (기준 비율 1.55)

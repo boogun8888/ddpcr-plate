@@ -31,6 +31,7 @@ textarea { width: 100%; resize: vertical; }
 /* 머리 */
 header.top { position: sticky; top: 0; z-index: 30; background: #fff; border-bottom: 1px solid var(--line2); display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 16px; }
 .brand { font-weight: 800; color: var(--accent); letter-spacing: -.2px; }
+.unoff { margin-left: -4px; padding: 1px 8px; border: 1px solid var(--line2); border-radius: 999px; font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 #title { font-size: 18px; font-weight: 700; border-color: transparent; padding: 3px 8px; width: 240px; }
 #title:hover, #title:focus { border-color: var(--line); }
 #date { font-size: 13px; }
@@ -164,7 +165,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .25); }
 .libl .nm span { font-size: 12px; color: var(--muted); }
 #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: #23282d; color: #fff; padding: 9px 16px; border-radius: 8px; font-size: 13px; opacity: 0; transition: .2s; pointer-events: none; z-index: 50; max-width: 90vw; }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-footer.src { font-size: 12px; color: var(--muted); padding: 0 16px 24px; max-width: 1700px; margin: 0 auto; }
+footer.src { font-size: 12px; color: var(--muted); padding: 0 16px 24px; max-width: 1700px; margin: 0 auto; text-wrap: pretty; }
 #askDlg p { margin: 0 0 14px; white-space: pre-line; }
 #askDlg textarea { height: 38vh; font: 12px/1.4 Consolas, monospace; margin-bottom: 10px; }
 #askDlg .row { justify-content: flex-end; }
@@ -240,7 +241,7 @@ table.pr td.l4 { font-size: 5pt; white-space: normal; word-break: keep-all; over
 </head>
 <body>
 <header class="top">
-  <span class="brand">ddPCR plate 양식</span>
+  <span class="brand">ddPCR plate 양식</span><span class="unoff">비공식 학습 자료</span>
   <input id="title" data-sf="title" aria-label="실험 이름" placeholder="실험 이름">
   <input id="date" type="date" data-sf="date" aria-label="날짜">
   <span id="saved"></span>
@@ -330,12 +331,12 @@ table.pr td.l4 { font-size: 5pt; white-space: normal; word-break: keep-all; over
         <li data-l10n>여러 칸을 고른 채 입력하면 <kbd>Enter</kbd>를 눌러도 고른 칸 안에서만 움직입니다. <kbd>Ctrl</kbd>+<kbd>Enter</kbd>는 고른 칸 모두에 같은 이름을 넣습니다.</li>
         <li data-l10n>엑셀에서 복사해 <kbd>Ctrl</kbd>+<kbd>V</kbd>로 붙여 넣습니다. 한 열짜리 목록은 A1, B1 … H1, A2 순서로 채웁니다.</li>
         <li data-l10n>두 번 누르거나 <kbd>F2</kbd>를 누르면 이름을 고칩니다. <kbd>Delete</kbd>는 이름 지우기, <kbd>Ctrl</kbd>+<kbd>Z</kbd>는 되돌리기입니다.</li>
-        <li id="saveHelp">양식은 이 브라우저에 자동 저장됩니다. 다른 컴퓨터로 옮길 때는 ‘파일로 저장’과 ‘파일 열기’를 씁니다.</li>
+        <li id="saveHelp">양식은 이 브라우저에 자동 저장됩니다. 다른 컴퓨터로 옮길 때는 ‘파일로 저장’과 ‘파일 열기’를 씁니다. 환자 이름처럼 사람을 알아볼 수 있는 정보는 넣지 마세요.</li>
       </ul>
     </details>
   </aside>
 </main>
-<footer class="src" data-l10n>QX Manager CSV는 Bio-Rad <i>QX200 Droplet Reader and QX Manager Software Standard Edition User Guide</i> (10000107223 Ver L) 85–86쪽의 CSV 형식을 따릅니다. 실제 장비 PC에서 불러오기는 아직 확인하지 않았습니다. Bio-Rad와 관계없는 개인 학습 자료이며, Bio-Rad, QX200, QX Manager 같은 제품 이름은 Bio-Rad Laboratories, Inc.의 상표입니다.</footer>
+<footer class="src" data-l10n>QX Manager CSV는 Bio-Rad <i>QX200 Droplet Reader and QX Manager Software Standard Edition User Guide</i> (10000107223 Ver L) 85–86쪽의 CSV 형식을 따릅니다. 실제 장비 PC에서 불러오기는 아직 확인하지 않았습니다. 시료 이름에는 환자 이름처럼 사람을 알아볼 수 있는 정보를 넣지 마세요. 내용은 있는 그대로 제공하며 정확성을 보증하지 않습니다. Bio-Rad와 관계없는 비공식 개인 학습 자료이며, Bio-Rad, QX200, QX Manager 같은 Bio-Rad 제품 이름은 Bio-Rad Laboratories, Inc.의 상표이고, 그 밖의 제품 이름은 각 회사의 상표입니다.</footer>
 
 <div id="print"></div>
 <dialog id="libDlg"></dialog>
@@ -354,12 +355,13 @@ let LANG = (() => {
   return /^ko\b/i.test(navigator.language || 'ko') ? 'ko' : 'en';
 })();
 const s_ = n => (+n === 1 ? '' : 's');
-const SAVE_HELP_LOCAL = '양식은 이 브라우저에 자동 저장됩니다. 다른 컴퓨터로 옮길 때는 ‘파일로 저장’과 ‘파일 열기’를 씁니다.';
-const SAVE_HELP_CLOUD = '양식은 Claude 계정에 자동 저장되어, 다른 기기에서 이 페이지를 열어도 이어서 고칠 수 있습니다. 파일로 옮길 때는 ‘파일로 저장’과 ‘파일 열기’를 씁니다.';
+const SAVE_HELP_LOCAL = '양식은 이 브라우저에 자동 저장됩니다. 다른 컴퓨터로 옮길 때는 ‘파일로 저장’과 ‘파일 열기’를 씁니다. 환자 이름처럼 사람을 알아볼 수 있는 정보는 넣지 마세요.';
+const SAVE_HELP_CLOUD = '양식은 Claude 계정에 자동 저장되어, 다른 기기에서 이 페이지를 열어도 이어서 고칠 수 있습니다. 파일로 옮길 때는 ‘파일로 저장’과 ‘파일 열기’를 씁니다. 환자 이름처럼 사람을 알아볼 수 있는 정보는 넣지 마세요.';
 const PRINT_TITLE_DL = '인쇄 모양을 파일로 저장합니다. 저장한 파일을 열면 인쇄 창이 뜹니다';
 const EN = {
   // 머리·단추
   'ddPCR plate 양식': 'ddPCR plate layout',
+  '비공식 학습 자료': 'Unofficial learning resource',
   '실험 이름': 'Experiment name',
   '날짜': 'Date',
   '양식 목록': 'Layouts',
@@ -418,9 +420,9 @@ const EN = {
   '여러 칸을 고른 채 입력하면 <kbd>Enter</kbd>를 눌러도 고른 칸 안에서만 움직입니다. <kbd>Ctrl</kbd>+<kbd>Enter</kbd>는 고른 칸 모두에 같은 이름을 넣습니다.': 'When you type with several wells selected, <kbd>Enter</kbd> moves only within the selection. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> puts the same name in every selected well.',
   '엑셀에서 복사해 <kbd>Ctrl</kbd>+<kbd>V</kbd>로 붙여 넣습니다. 한 열짜리 목록은 A1, B1 … H1, A2 순서로 채웁니다.': 'Copy from Excel and paste with <kbd>Ctrl</kbd>+<kbd>V</kbd>. A single-column list fills in the order A1, B1 … H1, A2.',
   '두 번 누르거나 <kbd>F2</kbd>를 누르면 이름을 고칩니다. <kbd>Delete</kbd>는 이름 지우기, <kbd>Ctrl</kbd>+<kbd>Z</kbd>는 되돌리기입니다.': 'Double-click or press <kbd>F2</kbd> to edit a name. <kbd>Delete</kbd> clears the name; <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.',
-  [SAVE_HELP_LOCAL]: 'Layouts are saved automatically in this browser. To move them to another computer, use ‘Save to file’ and ‘Open file’.',
-  [SAVE_HELP_CLOUD]: 'Layouts are saved automatically to your Claude account, so you can keep editing when you open this page on another device. To move them as files, use ‘Save to file’ and ‘Open file’.',
-  'QX Manager CSV는 Bio-Rad <i>QX200 Droplet Reader and QX Manager Software Standard Edition User Guide</i> (10000107223 Ver L) 85–86쪽의 CSV 형식을 따릅니다. 실제 장비 PC에서 불러오기는 아직 확인하지 않았습니다. Bio-Rad와 관계없는 개인 학습 자료이며, Bio-Rad, QX200, QX Manager 같은 제품 이름은 Bio-Rad Laboratories, Inc.의 상표입니다.': 'The QX Manager CSV follows the CSV format on pp. 85–86 of the Bio-Rad <i>QX200 Droplet Reader and QX Manager Software Standard Edition User Guide</i> (10000107223 Ver L). Importing it on the actual instrument PC has not been checked yet. This is an independent learning resource, not affiliated with or endorsed by Bio-Rad. Bio-Rad, QX200, QX Manager and other product names are trademarks of Bio-Rad Laboratories, Inc.',
+  [SAVE_HELP_LOCAL]: 'Layouts are saved automatically in this browser. To move them to another computer, use ‘Save to file’ and ‘Open file’. Do not enter information that identifies a person, such as patient names.',
+  [SAVE_HELP_CLOUD]: 'Layouts are saved automatically to your Claude account, so you can keep editing when you open this page on another device. To move them as files, use ‘Save to file’ and ‘Open file’. Do not enter information that identifies a person, such as patient names.',
+  'QX Manager CSV는 Bio-Rad <i>QX200 Droplet Reader and QX Manager Software Standard Edition User Guide</i> (10000107223 Ver L) 85–86쪽의 CSV 형식을 따릅니다. 실제 장비 PC에서 불러오기는 아직 확인하지 않았습니다. 시료 이름에는 환자 이름처럼 사람을 알아볼 수 있는 정보를 넣지 마세요. 내용은 있는 그대로 제공하며 정확성을 보증하지 않습니다. Bio-Rad와 관계없는 비공식 개인 학습 자료이며, Bio-Rad, QX200, QX Manager 같은 Bio-Rad 제품 이름은 Bio-Rad Laboratories, Inc.의 상표이고, 그 밖의 제품 이름은 각 회사의 상표입니다.': 'The QX Manager CSV follows the CSV format on pp. 85–86 of the Bio-Rad <i>QX200 Droplet Reader and QX Manager Software Standard Edition User Guide</i> (10000107223 Ver L). Importing it on the actual instrument PC has not been checked yet. Do not enter information that identifies a person, such as patient names, in sample names. The content is provided as is, without any warranty of accuracy. This is an unofficial, independent learning resource, not affiliated with or endorsed by Bio-Rad. Bio-Rad, QX200, QX Manager and other Bio-Rad product names are trademarks of Bio-Rad Laboratories, Inc.; other product names are trademarks of their respective owners.',
   '칸을 누르거나 드래그해서 고르세요': 'Click or drag to select wells',
   '{0} · {1} · {2}칸': (a, b, n) => `${a} · ${b} · ${n} well${s_(n)}`,
   '여러 칸': 'Several wells',

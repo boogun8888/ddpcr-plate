@@ -32,8 +32,8 @@
  "mf:eg-insert": {
   "kind": "manufacturer",
   "title": "Bio-Rad, QX200 ddPCR EvaGreen Supermix product insert (10028376)",
-  "url": "https://www.slideshare.net/slideshow/dd-pcr-supermix-evagreen/239760951",
-  "note": "공개 사본"
+  "url": "https://web.archive.org/web/20211208090537/https://www.bio-rad.com/sites/default/files/webroot/web/pdf/lsr/literature/10028376.pdf",
+  "note": "bio-rad.com 원본의 보관 사본 (Ver D)"
  },
  "mf:probes-insert": {
   "kind": "manufacturer",
@@ -64,12 +64,14 @@
  "mf:t100-spec": {
   "kind": "manufacturer",
   "title": "Bio-Rad, T100 Thermal Cycler Specifications (Bulletin 6060)",
-  "url": "https://cdn.labwrench.com/eMan/manualNo/5252/bio_rad_laboratories,_inc._t100_specifications.pdf"
+  "url": "https://web.archive.org/web/20131012201348/http://www.bio-rad.com/webroot/web/pdf/lsr/literature/Bulletin_6060.pdf",
+  "note": "bio-rad.com 원본의 보관 사본"
  },
  "mf:t100": {
   "kind": "manufacturer",
   "title": "Bio-Rad, T100 Thermal Cycler Instruction Manual (10020523)",
-  "url": "https://www.manualsdir.com/manuals/600144/bio-rad-t100-thermal-cycler.html"
+  "url": "https://web.archive.org/web/20130626081347/http://www.bio-rad.com/webroot/web/pdf/lsr/literature/10020523.pdf",
+  "note": "bio-rad.com 원본의 보관 사본 (Rev B)"
  },
  "ep:manual": {
   "kind": "manufacturer",
@@ -79,7 +81,7 @@
  "ep:datasheet": {
   "kind": "manufacturer",
   "title": "Eppendorf, Research plus Performance Data Sheet",
-  "url": "https://pdf.dutscher.com/doc/934370/934370_NTen.pdf"
+  "url": "https://www.eppendorf.com/product-media/doc/en/672922/Liquid-Handling_Technical-data_Research-plus_Eppendorf-Research-plus-Performance-Data-Sheet.pdf"
  },
  "core:hku": {
   "kind": "core",
@@ -104,8 +106,8 @@
  "mf:reader-revd": {
   "kind": "manufacturer",
   "title": "Bio-Rad, QX200 Droplet Reader and QuantaSoft Software Instruction Manual Rev D (10031906)",
-  "url": "https://www.cbrnetechindex.com/SupportDocuments/455dc96e-f5a1-435c-8a43-d76c68ff6c45BIORAD%20-%20QX200%20Droplet%20Reader.pdf",
-  "note": "공개 사본"
+  "url": "https://web.archive.org/web/20150919003429/http://www.bio-rad.com/webroot/web/pdf/lsr/literature/10031906.pdf",
+  "note": "bio-rad.com 원본의 보관 사본 (Rev D)"
  },
  "mf:px1-bulletin": {
   "kind": "manufacturer",

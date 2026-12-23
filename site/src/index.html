@@ -9,7 +9,7 @@
 <body>
 <header class="top">
   <div class="brand">
-    <div class="t">QX200 ddPCR 실습 설명서</div>
+    <div class="t">QX200 ddPCR 실습 설명서 <span class="unoff">비공식 학습 자료</span></div>
     <div class="s">실제 장비 사진으로 만든 3D · 드래그로 회전, 휠로 확대 · 번호를 누르면 설명</div>
   </div>
   <nav class="views" aria-label="보기">
@@ -40,7 +40,15 @@
   <div id="trouble"></div>
 </section>
 <section class="doc" id="doc" hidden></section>
-<footer class="site-foot">Bio-Rad와 관계없는 개인 학습 자료입니다. Bio-Rad, ddPCR, QX200, QX Manager 같은 제품 이름은 Bio-Rad Laboratories, Inc.의 상표이고, 장비를 가리키려고 이름만 씁니다.</footer>
+<footer class="site-foot">
+  <p>Bio-Rad와 관계없는 비공식 개인 학습 자료이며, Bio-Rad가 만들거나 검토하거나 승인한 자료가 아닙니다. Bio-Rad, ddPCR, QX200, QX Manager 같은 Bio-Rad 제품 이름은 Bio-Rad Laboratories, Inc.의 상표이고, EvaGreen, TaqMan, Eppendorf 같은 그 밖의 제품 이름은 각 회사의 상표입니다. 장비와 시약, 기술을 가리키려고 이름만 씁니다.</p>
+  <p>내용은 있는 그대로 제공하며 정확성을 보증하지 않습니다. 장비를 쓸 때는 제조사 설명서와 장비 담당자의 안내를 따르세요. 3D 모델은 실습용으로 단순하게 만든 것이라 실제 장비와 치수나 내부 구조가 다를 수 있습니다.</p>
+  <p><button type="button" class="foot-link" data-notices>오픈소스 고지</button></p>
+</footer>
+<dialog class="notices" id="notices" aria-label="오픈소스 고지">
+  <div class="notices-h"><b>오픈소스 고지</b><button type="button" class="btn small" data-notices-close>닫기</button></div>
+  <pre><!--__NOTICES__--></pre>
+</dialog>
 <div id="qs" class="qs"></div>
 <script>window.__GLB__="/*__GLB__*/";</script>
 <script>window.__HDR__="/*__HDR__*/";</script>
